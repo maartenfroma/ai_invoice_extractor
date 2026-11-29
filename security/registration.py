@@ -12,21 +12,16 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         # Initializeer de databaseverbinding voor accountbeheer
         db=AccountDB()
         
-        # Controleer of er al een account bestaat met het opgegeven e-mailadres
-        try:
-            # Geeft het bestaande account terug als het wordt gevonden, anders None
-            existing_account = db.get_account_by_email(email)
-            print(f"Bestaand account gevonden: {existing_account}")
-            
-            # Als er een bestaand account wordt gevonden, genereer een fout om dubbele registratie te voorkomen
-            if existing_account:
-                raise AccountAlreadyExistsError("Account met dit e-mailadres bestaat al")
-            
-        except Exception as e:
-            
-            print(f"Fout bij het controleren van bestaand account: {e}")
-            
-            return None
+      
+        # Geeft het bestaande account terug als het wordt gevonden, anders None
+        existing_account = db.get_by_email(email)
+        
+        print(f"Bestaand account gevonden: {existing_account}")
+        
+        # Als er een bestaand account wordt gevonden, genereer een fout om dubbele registratie te voorkomen
+        if existing_account:
+            raise AccountAlreadyExistsError("Account met dit e-mailadres bestaat al")
+
         
         # Hash het opgegeven wachtwoord met behulp van de hash_password functie
         password_hash = hash_password(password)
