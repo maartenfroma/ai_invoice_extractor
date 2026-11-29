@@ -1,0 +1,190 @@
+import psycopg
+from config import DB_HOST, DB_NAME, DB_PORT, DB_USER, DB_PASSWORD
+from models.account import Account
+
+
+# AccountDB class for managing account-related database operations using psycopg and PostgreSQL
+class AccountDB:
+    
+    def __init__(self):
+        
+        # Initialize the database connection using psycopg and the configuration parameters
+        self.conn=psycopg.connect(
+            host=DB_HOST,
+            dbname=DB_NAME,
+            port=DB_PORT,
+            user=DB_USER,
+            password=DB_PASSWORD
+        )
+        
+    
+    # Create the accounts table in the database if it doesn't exist
+    def create_table_account(self):
+        
+        try:
+            cursor=self.conn.cursor()
+            cursor.execute("""
+                      
+           CREATE TABLE IF NOT EXISTS accounts (
+               
+               id SERIAL PRIMARY KEY,
+               email TEXT UNIQUE NOT NULL,
+               name TEXT NOT NULL,
+               password_hash TEXT NOT NULL,
+               company_name TEXT,
+               is_active BOOLEAN DEFAULT TRUE,
+               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+               updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+               credit_balance INTEGER DEFAULT 10
+           )
+       """)
+       
+            self.conn.commit()
+      
+        except Exception as e:
+            print(f"Fout bij het aanmaken van de accounts-tabel: {e}")
+            
+        finally:
+            cursor.close()
+            
+    
+    # Save an account to the database
+    def save_account(self, account:Account):
+        
+        try:
+            cursor = self.conn.cursor()
+            
+            # Implement the logic to save the account to the database
+            cursor.execute("""
+                INSERT INTO accounts (email, name, password_hash, company_name, created_at, is_active, updated_at, credit_balance)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+            """, (account.email, account.name, account.password_hash, 
+                  account.company_name, account.created_at, account.is_active, account.updated_at, account.credit_balance))
+            
+            # Fetch the returned ID and set it to the account object
+            account.id = cursor.fetchone()[0]
+                        
+            # Commit the transaction to save the account in the database
+            self.conn.commit()
+            
+            
+        except Exception as e:
+            print(f"Fout bij het opslaan van account: {e}")
+        
+        # Close the connection cursor in the finally block
+        finally:
+            cursor.close()
+            
+    
+    # Delete an account from the database by ID
+    def delete_account(self, id):
+        
+        # Implement the logic to delete the account from the database
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("DELETE FROM accounts WHERE id = %s", (id,))
+            self.conn.commit()
+            
+        except Exception as e:
+            print(f"Fout bij het verwijderen van account: {e}")
+        
+        finally:
+            cursor.close()
+            
+    
+    
+    # Get an account objectfrom the database by email
+    def get_by_email(self, email):
+        
+        # Implement the logic to get the account by email from the database
+        try:
+            cursor = self.conn.cursor()
+            
+            cursor.execute("SELECT * FROM accounts WHERE email = %s", (email,))
+            account = cursor.fetchone()
+            
+            # Return the fetched account object (or None if not found)
+            if account:
+                return Account(
+                                id=account[0],
+                                email=account[1],
+                                name=account[2],
+                                password_hash=account[3],
+                                company_name=account[4],
+                                is_active=account[5],
+                                created_at=account[6],
+                                updated_at=account[7],
+                                credit_balance=account[8]
+                            )
+            return None
+          
+        
+        except Exception as e:
+            print(f"Fout bij het ophalen van account op e-mail: {e}")
+        
+        finally:
+            cursor.close()
+        
+    
+    # Get an account object from the database by ID
+    def get_by_id(self, id):
+        
+        # Implement the logic to get the account by ID from the database
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("SELECT * FROM accounts WHERE id = %s", (id,))
+            account = cursor.fetchone()
+            
+            # Return the fetched account object (or None if not found)
+            if account:
+               return Account(
+                                id=account[0],
+                                email=account[1],
+                                name=account[2],
+                                password_hash=account[3],
+                                company_name=account[4],
+                                is_active=account[5],
+                                created_at=account[6],
+                                updated_at=account[7],
+                                credit_balance=account[8]
+                            )
+            return None
+            
+            
+        
+        except Exception as e:
+            print(f"Fout bij het ophalen van account op ID: {e}")
+        finally:
+            cursor.close()
+           
+    
+    # Update an account object in the database by ID
+    def update_account(self, id, account):
+        
+        # Implement the logic to update the account in the database
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("""
+                UPDATE accounts
+                SET email = %s, name = %s, password_hash = %s, company_name = %s, created_at = %s, updated_at = %s, is_active = %s, credit_balance = %s
+                WHERE id = %s
+            """, (account.email, account.name, account.password_hash, account.company_name, account.created_at, account.updated_at, account.is_active, account.credit_balance, id))
+            self.conn.commit()
+            
+        except Exception as e:
+            print(f"Fout bij het bijwerken van account: {e}")
+        finally:
+            cursor.close()
+          
+    # Close the database connection
+    def close(self):
+        
+        try:
+            self.conn.close()
+            
+        except Exception as e:
+            print(f"Fout bij het sluiten van de verbinding: {e}")
+    
+   
+    
