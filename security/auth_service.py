@@ -2,11 +2,13 @@ from password_hash import hash_password, verify_password
 from models.account import Account
 from datetime import datetime
 from db_management.account_db import AccountDB
-from custom_exceptions.account_exceptions import AccountError, AccountNotFoundError, AccountAlreadyExistsError
+from custom_exceptions.account_exceptions import AccountError, AccountLoginError, AccountNotFoundError, AccountAlreadyExistsError
 
 
 # Functie om een nieuw account te registreren met e-mail, naam, wachtwoord en optioneel bedrijfsnaam
 def register_account(email:str, name:str, password:str, company_name:str="")->Account:
+    
+    db=None
     
     try:
         # Initializeer de databaseverbinding voor accountbeheer
@@ -26,14 +28,15 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         # Hash het opgegeven wachtwoord met behulp van de hash_password functie
         password_hash = hash_password(password)
         
+        now=datetime.now()
         account=Account(
             email=email,
             name=name,
             password_hash=password_hash,
             
             company_name=company_name,
-            created_at=datetime.now(),
-            updated_at=datetime.now(),
+            created_at=now,
+            updated_at=now,
             is_active=True,
             credit_balance=0)
         
@@ -51,9 +54,40 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
     
     
     except Exception as e:
-        print(f"Onverwachte fout tijdens registratie: {e}")
-        return None
+        raise AccountError(f"Onverwachte fout tijdens registratie: {e}")    
+    
     
     finally:
         db.close()
     
+# Functie om in te loggen met e-mail en wachtwoord
+def login(email:str, password:str)->Account:
+    
+    # Initializeer de databaseverbinding voor accountbeheer
+    db=None
+    
+    # Probeer het account op te halen en te verifiëren
+    try:
+        db=AccountDB()
+        account=db.get_by_email(email)
+        
+        # Controleer of het account bestaat
+        if not account:
+            raise AccountNotFoundError("Account met dit e-mailadres bestaat niet")
+        
+        # Controleer of het opgegeven wachtwoord overeenkomt met de opgeslagen hash
+        if not verify_password(password, account.password_hash):
+            raise AccountLoginError("Ongeldig wachtwoord")
+        
+        # Login succesvol, geef het account terug
+        return account
+    
+    except (AccountNotFoundError, AccountLoginError):
+        raise
+    
+    except Exception as e:
+        raise AccountError(f"Onverwachte fout tijdens login: {e}")
+    
+    finally:
+        if db:
+            db.close()

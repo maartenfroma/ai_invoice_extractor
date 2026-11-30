@@ -11,3 +11,7 @@ class AccountAlreadyExistsError(AccountError):
 class AccountNotFoundError(AccountError):
     # Exception raised when an account is not found
     pass
+
+class AccountLoginError(AccountError):
+    # Exception raised when login fails due to invalid credentials
+    pass

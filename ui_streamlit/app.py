@@ -22,11 +22,24 @@ supplier_page = st.Page("pages/leveranciers.py", title="Leveranciers", icon="�
 # Set up the control page for reviewing invoices
 controle_page = st.Page("pages/controle_facturen.py", title="Controle", icon="✔️") 
 
+# Set up the export summary page for viewing export summaries
 export_summary=st.Page("pages/export_summary.py", title="Export Summary", icon="📦")
+
+# Login page for user authentication (if applicable)
+login_page = st.Page("pages/login.py", title="Login", icon="🔑") 
+
+# Register page for new user registration (if applicable)
+register_page = st.Page("pages/register.py", title="Register", icon="📝") 
+
+# Account page
+account_page = st.Page("pages/account.py", title="Account", icon="👤") 
+
+# Settings page for managing user settings (if applicable)
+settings_page = st.Page("pages/settings.py", title="Settings", icon="⚙️") 
 
 
 
 # Set up the navigation for switching between pages
-pg=st.navigation([dash, upload_page, invoices_page, supplier_page, controle_page, export_summary])
+pg=st.navigation([dash, upload_page, invoices_page, supplier_page, controle_page, export_summary, login_page, register_page, account_page, settings_page])
 
 pg.run()
