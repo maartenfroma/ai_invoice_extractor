@@ -31,14 +31,13 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         password_hash = hash_password(password)
         
         now=datetime.now()
+        
         account=Account(
             email=email,
             name=name,
             password_hash=password_hash,
             
             company_name=company_name,
-            created_at=now,
-            updated_at=now,
             is_active=True,
             credit_balance=0)
         

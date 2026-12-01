@@ -3,6 +3,7 @@ import streamlit as st
 from security.auth_service import register_account
 from custom_exceptions.account_exceptions import AccountError, AccountAlreadyExistsError
 
+
 # Registration page for Factuur Piloot
 st.set_page_config(
     page_title="Registreren",
@@ -22,10 +23,9 @@ with st.form("register_form"):
     company_name = st.text_input("Bedrijfsnaam")
     password = st.text_input("Wachtwoord", type="password")
     confirm_password = st.text_input("Bevestig wachtwoord", type="password")
-    submitted = st.form_submit_button("Registreren")
 
     # Handle form submission and registration
-    if submitted:
+    if st.form_submit_button("Registreren"):
         try:
             # Check if name, email, and password are provided
             if not name.strip():
@@ -52,11 +52,14 @@ with st.form("register_form"):
                 st.error("Wachtwoorden komen niet overeen")
                 st.stop()
 
-            # Try to register the account
-            # Returns the registered account object
-            account = register_account(email, name, password, company_name)
+        
+            
+            # Register the account in the database using the hashed password
+            account = register_account(email=email, name=name, password=password,
+                                       company_name=company_name
+                                       )
 
-            # Save the registered account in the session state
+    
             st.session_state.logged_in = True
             st.session_state.account = account
 

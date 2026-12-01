@@ -97,10 +97,14 @@ if validated_invoices:
                 mime="application/xml"
             )   
         
-        st.success(f"Facturen succesvol geëxporteerd als {export_type}")
+
         
     except ValueError as e:
         st.error(str(e))
+        
+    finally:
+     
+        st.write(f"Exported file as {export_type}")
     
     
     

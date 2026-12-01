@@ -1,9 +1,12 @@
 import pandas as pd
 from io import BytesIO
-
-from reportlab.lib.pagesizes import A4
-from reportlab.pdfgen import canvas
-
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Table,
+    TableStyle
+)
 
 class PdfExporter:
 
@@ -17,49 +20,54 @@ class PdfExporter:
     def export(self) -> bytes:
 
         output = BytesIO()
-
-        pdf = canvas.Canvas(
+        
+        
+        doc = SimpleDocTemplate(
             output,
-            pagesize=A4
+            pagesize=landscape(A4)
         )
-
-        width, height = A4
-
-        y = height - 40
-
-        pdf.setFont("Helvetica-Bold", 14)
-        pdf.drawString(
-            40,
-            y,
-            "Facturen Export"
-        )
-
-        y -= 30
-
-        pdf.setFont("Helvetica", 10)
-
+        
+        # Voeg de rijen van de DataFrame toe aan de tabelgegevens
+        data=[list(self.dataframe.columns)]
+        
+        # Voeg de rijen van de DataFrame toe aan de tabelgegevens
         for _, row in self.dataframe.iterrows():
-
-            line = " | ".join(
-                str(value)
+            
+            data.append([
+                str(value) if value is not None else ""
                 for value in row
-            )
+            ])
+        
+        # Maak een tabel van de gegevens    
+        table=Table(data, repeatRows=1)
 
-            pdf.drawString(
-                40,
-                y,
-                line
-            )
 
-            y -= 20
+        # Stel de stijl van de tabel in 
+        table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.darkblue),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
 
-            if y < 40:
-                pdf.showPage()
-                pdf.setFont("Helvetica", 10)
-                y = height - 40
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
 
-        pdf.save()
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
 
+                ("ROWBACKGROUNDS",
+                 (0, 1),
+                 (-1, -1),
+                 [colors.whitesmoke, colors.lightgrey]),
+
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ])
+        )
+        
+        # Bouw het PDF-document met de tabel
+        doc.build([table])
+
+        # Zet de cursor terug naar het begin van de BytesIO buffer  
         output.seek(0)
 
-        return output.getvalue()
+        # Haal de inhoud van de BytesIO buffer op als bytes 
+        return output.getvalue()    

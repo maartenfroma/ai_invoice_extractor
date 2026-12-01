@@ -6,6 +6,8 @@ from models.account import Account
 
 from psycopg.rows import dict_row
 
+from security.password_hash import hash_password
+
 
 # AccountDB class for managing account-related database operations using psycopg and PostgreSQL
 class AccountDB:
@@ -81,6 +83,7 @@ class AccountDB:
 
         finally:
             cursor.close()
+  
     
     # Save an account to the database
     def save_account(self, account:Account):
