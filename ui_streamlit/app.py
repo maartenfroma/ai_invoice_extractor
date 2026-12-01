@@ -1,4 +1,12 @@
 import streamlit as st
+from db_management.account_db import AccountDB
+
+# Initialize the database connection for account management
+db = AccountDB()
+
+# Create necessary tables in the database if they do not exist
+db.create_table_account()
+db.create_table_pw_reset()
 
 # Set up the Streamlit page configuration
 st.set_page_config(
@@ -6,7 +14,20 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
     )
+# Check for reset token in query parameters and redirect to reset password page if present
+reset_token=st.query_params.get("reset_token")
 
+if reset_token:
+    st.session_state["reset_token"] = reset_token
+    st.switch_page("pages/reset_pw.py") 
+
+# Check if the user has a reset token in the query parameters and redirect to the reset password page if present
+if "logged_in" not in st.session_state:
+    st.session_state["logged_in"] = False
+
+if "account" not in st.session_state:
+    st.session_state["account"] = None
+    
 # Set up the dashboard page for displaying statistics and recent invoices
 dash=st.Page("pages/dashboard.py",title="Dashboard", icon="📊")
 
@@ -35,11 +56,21 @@ register_page = st.Page("pages/register.py", title="Register", icon="📝")
 account_page = st.Page("pages/account.py", title="Account", icon="👤") 
 
 # Settings page for managing user settings (if applicable)
-settings_page = st.Page("pages/settings.py", title="Settings", icon="⚙️") 
+settings_page = st.Page("pages/acc_settings.py", title="Settings", icon="⚙️") 
 
+# Forgot password page for users who need to reset their password
+forgot_pw_page = st.Page("pages/forgot_pw.py", title="Forgot Password", icon="🔒")  
 
+# Reset password page for users who have received a password reset link
+reset_pw_page = st.Page("pages/reset_pw.py", title="Reset Password", icon="🔑")
 
-# Set up the navigation for switching between pages
-pg=st.navigation([dash, upload_page, invoices_page, supplier_page, controle_page, export_summary, login_page, register_page, account_page, settings_page])
+logged_in=st.session_state.get("logged_in", False)
 
+if logged_in:
+    # Set up the navigation for switching between pages
+    pg=st.navigation([dash, upload_page, invoices_page, supplier_page, account_page, controle_page, export_summary, settings_page])
+
+else:
+    pg=st.navigation([login_page, register_page, forgot_pw_page, reset_pw_page])
+    
 pg.run()

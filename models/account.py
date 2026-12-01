@@ -3,7 +3,7 @@ from datetime import datetime
 
 @dataclass
 class Account:
-    id: int | None = None
+    
     email: str
     name: str
     password_hash: str
@@ -11,4 +11,7 @@ class Account:
     created_at: datetime
     is_active: bool
     updated_at: datetime
-    credit_balance: int=10
+    
+    # Met defaults
+    credit_balance: int=0
+    id: int | None = None

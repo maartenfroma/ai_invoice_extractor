@@ -15,3 +15,7 @@ class AccountNotFoundError(AccountError):
 class AccountLoginError(AccountError):
     # Exception raised when login fails due to invalid credentials
     pass
+
+class AccountRegistrationError(AccountError):
+    # Exception raised when account registration fails
+    pass    

@@ -52,3 +52,21 @@ with st.form("login_form"):
             
         except Exception as e:
             st.error(f"Onbekende fout: {e}")
+            
+st.divider()
+
+col1, col2 = st.columns(2)
+
+with col1:
+    if st.button(
+        "Account aanmaken?",
+        use_container_width=True
+    ):
+        st.switch_page("pages/register.py")
+
+with col2:
+    if st.button(
+        "Wachtwoord vergeten?",
+        use_container_width=True
+    ):
+        st.switch_page("pages/forgot_pw.py")

@@ -1,8 +1,10 @@
-from password_hash import hash_password, verify_password
+from security.password_hash import hash_password, verify_password
 from models.account import Account
-from datetime import datetime
+from datetime import datetime, timedelta
 from db_management.account_db import AccountDB
 from custom_exceptions.account_exceptions import AccountError, AccountLoginError, AccountNotFoundError, AccountAlreadyExistsError
+import streamlit as st
+import secrets
 
 
 # Functie om een nieuw account te registreren met e-mail, naam, wachtwoord en optioneel bedrijfsnaam
@@ -52,13 +54,17 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         
         return account
     
+    except AccountAlreadyExistsError:
+        raise
     
     except Exception as e:
         raise AccountError(f"Onverwachte fout tijdens registratie: {e}")    
     
     
     finally:
-        db.close()
+        
+        if db:
+            db.close()
     
 # Functie om in te loggen met e-mail en wachtwoord
 def login(email:str, password:str)->Account:
@@ -91,3 +97,40 @@ def login(email:str, password:str)->Account:
     finally:
         if db:
             db.close()
+
+# Functie om uit te loggen van het huidige account
+def logout()->None:
+    
+    # Functie om uit te loggen, kan worden uitgebreid met sessiebeheer
+    try:
+        
+        #st.session_state.pop("logged_in", None)
+        #st.session_state.pop("account", None)
+        
+        st.session_state.clear()
+        st.rerun()
+
+        print("Uitloggen succesvol")
+        
+    except Exception as e:
+        raise AccountError(f"Onverwachte fout tijdens logout: {e}") 
+    
+def create_password_reset_token(account_id: int, expires_in_minutes: int = 60) -> str | None:
+    
+    db = None
+    try:
+        db = AccountDB()
+        token = secrets.token_urlsafe(32)
+        expires_at = datetime.now() + timedelta(minutes=expires_in_minutes)
+       
+        db.save_password_reset_token(account_id, token, expires_at) 
+        
+        return token
+    
+    except Exception as e:
+        print(f"Fout bij het aanmaken van password reset token: {e}")
+        return None
+    
+    finally:
+        if db:
+            db.close()  

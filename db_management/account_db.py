@@ -1,6 +1,10 @@
+from datetime import datetime
+
 import psycopg
 from config import DB_HOST, DB_NAME, DB_PORT, DB_USER, DB_PASSWORD
 from models.account import Account
+
+from psycopg.rows import dict_row
 
 
 # AccountDB class for managing account-related database operations using psycopg and PostgreSQL
@@ -46,7 +50,37 @@ class AccountDB:
             
         finally:
             cursor.close()
-            
+    
+    def create_table_pw_reset(self):
+
+        try:
+            cursor = self.conn.cursor()
+
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                    id SERIAL PRIMARY KEY,
+                    account_id INTEGER NOT NULL,
+                    token VARCHAR(255) NOT NULL UNIQUE,
+                    expires_at TIMESTAMP NOT NULL,
+                    used BOOLEAN DEFAULT FALSE,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+                    CONSTRAINT fk_password_reset_account
+                    FOREIGN KEY (account_id)
+                    REFERENCES accounts(id)
+                    ON DELETE CASCADE
+                )
+            """)
+
+            self.conn.commit()
+
+        except Exception as e:
+            print(
+                f"Fout bij het aanmaken van de password_reset_tokens tabel: {e}"
+            )
+
+        finally:
+            cursor.close()
     
     # Save an account to the database
     def save_account(self, account:Account):
@@ -177,6 +211,96 @@ class AccountDB:
         finally:
             cursor.close()
           
+    def update_password(self, id, new_password_hash)->None:
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("""
+                UPDATE accounts
+                SET password_hash = %s, updated_at = %s
+                WHERE id = %s
+            """, (new_password_hash, datetime.now(), id))
+            self.conn.commit()
+            
+        except Exception as e:
+            print(f"Fout bij het bijwerken van wachtwoord: {e}")
+            
+        finally:
+            cursor.close()
+            
+    def save_password_reset_token(self, account_id:int, token:str, expires_at):
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute("""
+                INSERT INTO password_reset_tokens (account_id, token, expires_at)
+                VALUES (%s, %s, %s)
+            """, (account_id, token, expires_at))
+            self.conn.commit()
+        except Exception as e:
+            print(f"Fout bij het opslaan van password reset token: {e}")
+        finally:
+            cursor.close()  
+            
+    def get_password_reset_token(self, token:str):
+        
+        try:
+            cursor = self.conn.cursor(row_factory=dict_row)
+            cursor.execute("""
+                SELECT *
+                FROM password_reset_tokens
+                WHERE token = %s
+                LIMIT 1
+            """, (token,))
+            
+        
+            result=cursor.fetchone()
+            return result
+        
+        except Exception as e:
+            print(f"Fout bij het ophalen van password reset token: {e}")
+            return None
+        
+        finally:
+            cursor.close() 
+            
+            
+    def mark_password_reset_token_as_used(self, token:str)->None:
+        try:
+            cursor = self.conn.cursor()
+            
+            cursor.execute(
+            """
+            UPDATE password_reset_tokens
+            SET used = TRUE
+            WHERE token = %s
+            """,
+            (token,)
+                   )
+            
+            self.conn.commit()
+            
+        except Exception as e:
+            print(f"Fout bij het markeren van password reset token als gebruikt: {e}")
+        finally:
+            cursor.close()  
+            
+            
+    def delete_expired_reset_tokens(self):
+
+        try:
+            cursor = self.conn.cursor()
+
+            cursor.execute(
+                """
+                DELETE FROM password_reset_tokens
+                WHERE expires_at < CURRENT_TIMESTAMP
+                """
+            )
+
+            self.conn.commit()
+
+        finally:
+            cursor.close()
+            
     # Close the database connection
     def close(self):
         

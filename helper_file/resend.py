@@ -1,0 +1,31 @@
+import resend
+from config import RESEND_API_KEY
+import re
+
+# Helper functions for sending password reset emails and validating email addresses
+def send_pw_reset_email(
+    email: str,
+    reset_link: str
+):
+
+    resend.api_key = RESEND_API_KEY
+
+    result = resend.Emails.send({
+        "from": "support@fromadatasolutions.nl",
+        "to": [email],
+        "subject": "Test mail",
+        "html": "<h1>Test</h1>"
+    })
+
+    return result
+    
+def is_valid_email(email: str) -> bool:
+
+    email_regex = (
+        r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"
+    )
+
+    return re.match(
+        email_regex,
+        email
+    ) is not None
