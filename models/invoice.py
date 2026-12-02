@@ -7,6 +7,7 @@ from dataclasses import dataclass, asdict
 class Invoice:
     
     # Supplier details
+    account_id: int | None=None
     supplier: str=""
     supplier_vat_number: str=""
     supplier_chamber_of_commerce: str=""
@@ -53,6 +54,7 @@ class Invoice:
         return cls(
             
             # Supplier details
+            account_id=data.get("account_id", None),
             supplier=data.get("supplier", ""),
             supplier_vat_number=data.get("supplier_vat_number", ""),
             supplier_chamber_of_commerce=data.get("supplier_chamber_of_commerce", ""),
