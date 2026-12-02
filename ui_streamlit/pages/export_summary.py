@@ -4,14 +4,20 @@ from datetime import datetime
 from db_management.database_manager import DatabaseManager
 
 from helper_file.get_exporter import get_exporter
+from helper_file.auth_guard import require_login
 
+# Initialize the database manager and require user login
 db_manager = DatabaseManager()
+
+# Require user to be logged in and get the account object
+account = require_login()
+account_id = account.id
 
 st.title("Export Facturen")
 
 st.info("Deze pagina toont een overzicht van de te exporteren facturen.")
 
-validated_invoices = db_manager.get_invoices_by_status("GOEDGEKEURD") 
+validated_invoices = db_manager.get_invoices_by_status("GOEDGEKEURD", account_id) 
 
 if validated_invoices:
     df=pd.DataFrame(validated_invoices)
@@ -26,22 +32,24 @@ if validated_invoices:
             "Excel",
             "JSON",
             "PDF",
-            "UBL XML",
-            "Exact XML",
-            "Twinfield XML"])
+            "XML"
+            ])
+    
+    #"Exact XML",
+    #"Twinfield XML"
     
     EXPORT_MAP = {
                 "CSV": "csv",
                 "Excel": "excel",
                 "JSON": "json",
                 "PDF": "pdf",
-                "UBL XML": "ubl",
-                "Exact XML": "exact",
-                "Twinfield XML": "twinfield"
+                "XML": "xml",
+                
             }
     
-        
-        
+    #"Exact XML": "exact",
+    #"Twinfield XML": "twinfield"
+    
         
     try:
         exporter = get_exporter(EXPORT_MAP.get(export_type), df)
@@ -75,30 +83,14 @@ if validated_invoices:
                 file_name=f"export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf",
                 mime="application/pdf"
             )
-        elif export_type.lower() == "ubl xml":
+        elif export_type.lower() == "xml":
             st.download_button(
-                label="Download UBL XML",
+                label="Download XML",
                 data=data,
                 file_name=f"export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xml",
                 mime="application/xml"
             )
-        elif export_type.lower() == "exact xml":
-            st.download_button(
-                label="Download Exact XML",
-                data=data,
-                file_name=f"export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xml",
-                mime="application/xml"
-            )
-        elif export_type.lower() == "twinfield xml":
-            st.download_button(
-                label="Download Twinfield XML",
-                data=data,
-                file_name=f"export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xml",
-                mime="application/xml"
-            )   
-        
-
-        
+       
     except ValueError as e:
         st.error(str(e))
         

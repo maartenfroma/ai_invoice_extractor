@@ -6,8 +6,6 @@ from models.account import Account
 
 from psycopg.rows import dict_row
 
-from security.password_hash import hash_password
-
 
 # AccountDB class for managing account-related database operations using psycopg and PostgreSQL
 class AccountDB:
@@ -102,12 +100,16 @@ class AccountDB:
             # Fetch the returned ID and set it to the account object
             account.id = cursor.fetchone()[0]
                         
+            print(f"Account ID toegewezen: {account.id}")
+            print(f"Account succesvol opgeslagen: {account}")
+            
             # Commit the transaction to save the account in the database
             self.conn.commit()
             
             
         except Exception as e:
-            print(f"Fout bij het opslaan van account: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
         
         # Close the connection cursor in the finally block
         finally:
@@ -124,7 +126,10 @@ class AccountDB:
             self.conn.commit()
             
         except Exception as e:
+            
+            self.conn.rollback()  # Rollback the transaction in case of an error
             print(f"Fout bij het verwijderen van account: {e}")
+            raise
         
         finally:
             cursor.close()
@@ -158,7 +163,8 @@ class AccountDB:
           
         
         except Exception as e:
-            print(f"Fout bij het ophalen van account op e-mail: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
         
         finally:
             cursor.close()
@@ -191,7 +197,8 @@ class AccountDB:
             
         
         except Exception as e:
-            print(f"Fout bij het ophalen van account op ID: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
         finally:
             cursor.close()
            
@@ -210,7 +217,8 @@ class AccountDB:
             self.conn.commit()
             
         except Exception as e:
-            print(f"Fout bij het bijwerken van account: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
         finally:
             cursor.close()
           
@@ -225,7 +233,8 @@ class AccountDB:
             self.conn.commit()
             
         except Exception as e:
-            print(f"Fout bij het bijwerken van wachtwoord: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
             
         finally:
             cursor.close()
@@ -239,7 +248,8 @@ class AccountDB:
             """, (account_id, token, expires_at))
             self.conn.commit()
         except Exception as e:
-            print(f"Fout bij het opslaan van password reset token: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
         finally:
             cursor.close()  
             
@@ -259,8 +269,9 @@ class AccountDB:
             return result
         
         except Exception as e:
-            print(f"Fout bij het ophalen van password reset token: {e}")
-            return None
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
+            
         
         finally:
             cursor.close() 
@@ -282,7 +293,8 @@ class AccountDB:
             self.conn.commit()
             
         except Exception as e:
-            print(f"Fout bij het markeren van password reset token als gebruikt: {e}")
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
         finally:
             cursor.close()  
             
@@ -300,6 +312,10 @@ class AccountDB:
             )
 
             self.conn.commit()
+            
+        except Exception as e:
+            self.conn.rollback()  # Rollback the transaction in case of an error
+            raise
 
         finally:
             cursor.close()

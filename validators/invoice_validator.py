@@ -5,6 +5,7 @@ from models.invoice import Invoice
 
 from db_management.database_manager import DatabaseManager
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -26,9 +27,11 @@ logger = logging.getLogger(__name__)
 
 class InvoiceValidator: 
     
-    db_manager = DatabaseManager()
+   
     
     def __init__(self, invoice: Invoice):
+        
+        self.db_manager = DatabaseManager()
         
         self.invoice = invoice
         
@@ -140,7 +143,7 @@ class InvoiceValidator:
         db_manager = self.db_manager
         
         # Retrieve all invoices from the database to check for duplicates
-        rows,_ = db_manager.get_all_invoices()
+        rows= db_manager.get_invoices_by_account(self.invoice.account_id)
         
         no_duplicates=set()
         

@@ -2,15 +2,18 @@ import streamlit as st
 import pandas as pd
 from db_management.database_manager import DatabaseManager
 from models.invoice import Invoice
+from helper_file.auth_guard import require_login
 
 # Page to display suppliers and their total invoice amounts
 st.title("Leveranciers")
 
 # Initialize the database manager
 db_manager = DatabaseManager()  
+account = require_login()
+account_id = account.id
 
 # Fetch the supplier totals from the database
-supplier_rows=db_manager.get_supplier_totals()  
+supplier_rows=db_manager.get_supplier_totals(account_id)  
 
 # Display the supplier totals and allow the user to select a supplier
 if supplier_rows:
@@ -34,7 +37,7 @@ if supplier_rows:
     st.subheader(f"Facturen voor {supplier}")
     
     
-    invoice_rows=db_manager.get_invoices_by_supplier(supplier)
+    invoice_rows=db_manager.get_invoices_by_supplier(supplier, account_id)
     
     if invoice_rows:
         

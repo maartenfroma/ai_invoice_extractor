@@ -5,6 +5,7 @@ from invoice_parsers.invoice_parser import InvoiceParser
 from validators.invoice_validator import InvoiceValidator
 from validators.confidence_calculator import ConfidenceCalculator
 from helper_file.booking_status import get_status_label
+from helper_file.auth_guard import require_login
 
 from google import genai
 import os
@@ -13,6 +14,9 @@ from dotenv import load_dotenv
 
 
 load_dotenv()
+
+ # Require user to be logged in and get the account object
+current_account = require_login()
 
 # Initialize the database manager 
 db_manager = DatabaseManager()
@@ -70,6 +74,12 @@ if uploaded_files:
             
             # Assign the calculated confidence score to the parsed invoice object
             parsed_invoice.confidence = confidence_score
+            
+            # Check if an account is logged in before proceeding with invoice processing
+           
+            
+            # Assign the current logged-in account's ID to the parsed invoice object
+            parsed_invoice.account_id = current_account.id
             
             try:
                 db_manager.insert_invoice(parsed_invoice)

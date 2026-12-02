@@ -4,9 +4,10 @@ from security.auth_service import logout
 from security.password_hash import verify_password, hash_password
 
 from db_management.account_db import AccountDB
+from helper_file.auth_guard import require_login
 
 # Get the currently logged-in account from the session state
-account=st.session_state.get("account")
+account = require_login()
 
 # Initialize the database connection
 db = AccountDB()
@@ -125,4 +126,4 @@ if st.button(
     use_container_width=True
 ):
     logout()
-    st.success("U bent succesvol uitgelogd.")
+    

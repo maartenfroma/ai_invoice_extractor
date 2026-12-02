@@ -5,7 +5,14 @@ def email_exists(email)->bool:
     
     # Check if an account with the given email exists in the database
     account_db = AccountDB()
-    account = account_db.get_by_email(email)
     
-    # Return True if the account exists, False otherwise
-    return account is not None
+    try:
+        account = account_db.get_by_email(email)
+        
+        # Return True if the account exists, False otherwise
+        return account is not None
+    
+    finally:
+        account_db.close()
+    
+    

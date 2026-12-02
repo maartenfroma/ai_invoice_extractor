@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 
 from db_management.database_manager import DatabaseManager
+from helper_file.auth_guard import require_login
 
 # Initialize the database manager and ensure the invoice table exists
 db = DatabaseManager()
@@ -11,9 +12,14 @@ db.create_invoice_table()
 
 st.title("📋 Factuuroverzicht")
 
+# Require user to be logged in and get the account object
+current_account = require_login()
+
 # Fetch all invoices from the database returns a list of rows
 # Each row contains the invoice details: ID, Factuurnummer, Datum, Bedrag, Leverancier
-rows, headers=db.get_all_invoices()
+
+rows=db.get_invoices_by_account(current_account.id)
+headers = list(rows[0].keys()) if rows else []
 
 if rows:
     df = pd.DataFrame(rows, columns=headers)

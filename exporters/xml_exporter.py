@@ -2,7 +2,7 @@ import pandas as pd
 import xml.etree.ElementTree as ET
 
 
-class UblExporter:
+class XMLExporter:
 
     def __init__(self, dataframe: pd.DataFrame):
 
@@ -72,8 +72,11 @@ class UblExporter:
             ).text = str(
                 row.get("currency", "EUR")
             )
+            
+        ET.indent(root, space="    ")
 
         return ET.tostring(
             root,
-            encoding="unicode"
+            encoding="utf-8",
+            xml_declaration=True    
         )

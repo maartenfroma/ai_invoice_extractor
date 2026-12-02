@@ -53,6 +53,8 @@ class DatabaseManager:
                 query="""
                     CREATE TABLE IF NOT EXISTS invoices (
                         id SERIAL PRIMARY KEY,
+                        account_id INTEGER REFERENCES accounts(id), 
+                        
                         supplier TEXT,
                         supplier_vat_number TEXT,
                         supplier_chamber_of_commerce TEXT,
@@ -106,15 +108,16 @@ class DatabaseManager:
         try:
             
             query = """
-                INSERT INTO invoices (supplier, supplier_vat_number, supplier_chamber_of_commerce, invoice_number, 
+                INSERT INTO invoices (account_id, supplier, supplier_vat_number, supplier_chamber_of_commerce, invoice_number, 
                 invoice_date, due_date, currency, total_ex_vat, vat_amount, total_inc_vat, vat_code, category, ledger_account, booking_status, source_file, confidence)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """
             with self.conn.cursor() as cursor:
                 
                 # Execute the query to insert the new invoice into 
                 # the invoices table
                 cursor.execute(query, (
+                    invoice.account_id,
                     invoice.supplier,
                     invoice.supplier_vat_number,
                     invoice.supplier_chamber_of_commerce,
@@ -174,18 +177,40 @@ class DatabaseManager:
             logger.error(f"Niet gelukt om de facturen op te halen: {e}")
             raise RuntimeError(f"Niet gelukt om de facturen op te halen: {e}") from e
         
-        
-    def get_invoices_by_supplier(self, supplier: str):
+    
+    def get_invoices_by_account(self, account_id: int):
         
         try:
             query = """
                 SELECT *
                 FROM invoices
-                WHERE supplier = %s
+                WHERE account_id = %s
+                ORDER BY invoice_date DESC
             """
 
             with self.conn.cursor(row_factory=dict_row) as cursor:
-                cursor.execute(query, (supplier,))
+                cursor.execute(query, (account_id,))
+                rows = cursor.fetchall()
+
+            # Return the list of invoices for the given account
+            return rows
+
+        except Exception as e:
+            logger.error(f"Niet gelukt om de facturen op te halen voor account: {e}")
+            raise 
+        
+    def get_invoices_by_supplier(self, supplier: str, account_id: int):
+        
+        try:
+            query = """
+                SELECT *
+                FROM invoices
+                WHERE supplier = %s AND account_id = %s
+                ORDER BY invoice_date DESC
+            """
+
+            with self.conn.cursor(row_factory=dict_row) as cursor:
+                cursor.execute(query, (supplier, account_id))
                 rows = cursor.fetchall()
 
             # Return the invoice row if found, None otherwise
@@ -196,7 +221,7 @@ class DatabaseManager:
             raise RuntimeError(f"Niet gelukt om de facturen op te halen voor leverancier: {e}") from e
         
         
-    def get_dashboard_stats(self):
+    def get_dashboard_stats(self, account_id: int):
         try:
             query = """
                 SELECT
@@ -206,11 +231,12 @@ class DatabaseManager:
                     COALESCE(SUM(vat_amount), 0) AS vat_total
                     
                 FROM invoices
+                WHERE account_id = %s
             """
 
             with self.conn.cursor() as cursor:
                 
-                cursor.execute(query)
+                cursor.execute(query, (account_id,))
                 row = cursor.fetchone()
 
             # Map the row values to a dictionary for easier access
@@ -227,19 +253,20 @@ class DatabaseManager:
         
     
     # Get the total invoice amount per supplier
-    def get_supplier_totals(self):
+    def get_supplier_totals(self, account_id: int):
         try:
             query = """
                 SELECT
                     supplier,
                     COALESCE(SUM(total_inc_vat), 0) AS total_inc_vat
                 FROM invoices
+                WHERE account_id = %s
               GROUP BY supplier
               ORDER BY total_inc_vat DESC
             """
 
             with self.conn.cursor(row_factory=dict_row) as cursor:
-                cursor.execute(query)
+                cursor.execute(query, (account_id,))
                 rows = cursor.fetchall()
 
             # Return the list of suppliers with their total invoice amounts
@@ -250,17 +277,17 @@ class DatabaseManager:
             raise RuntimeError(f"Niet gelukt om de totalen per leverancier op te halen: {e}") from e    
         
     
-    def get_invoices_by_status(self, status: str):
+    def get_invoices_by_status(self, status: str, account_id: int):
         try:
             query = """
                 SELECT *
                 FROM invoices
-                WHERE booking_status = %s
+                WHERE booking_status = %s AND account_id = %s
                 ORDER BY invoice_date DESC
             """
 
             with self.conn.cursor(row_factory=dict_row) as cursor:
-                cursor.execute(query, (status,))
+                cursor.execute(query, (status, account_id))
                 
                 rows = cursor.fetchall()
 
@@ -271,16 +298,16 @@ class DatabaseManager:
             logger.error(f"Niet gelukt om de facturen op te halen op status: {e}")
             raise RuntimeError(f"Niet gelukt om de facturen op te halen op status: {e}") from e
         
-    def update_invoice_status(self, invoice_number: str, new_status: str):
+    def update_invoice_status(self, invoice_number: str, new_status: str, account_id: int):
         try:
             query = """
                 UPDATE invoices
                 SET booking_status = %s
-                WHERE invoice_number = %s
+                WHERE invoice_number = %s AND account_id = %s
             """
 
             with self.conn.cursor() as cursor:
-                cursor.execute(query, (new_status, invoice_number))
+                cursor.execute(query, (new_status, invoice_number, account_id))
                 self.conn.commit()
 
         except Exception as e:

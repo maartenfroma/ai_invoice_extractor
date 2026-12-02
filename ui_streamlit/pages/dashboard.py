@@ -2,6 +2,12 @@ import streamlit as st
 from db_management.database_manager import DatabaseManager
 import plotly.express as px
 import pandas as pd
+from helper_file.auth_guard import require_login
+
+# Require user to be logged in and get the account object
+account = require_login()
+
+account_id = account.id
 
 
 # Initialize the database manager and set up the dashboard page
@@ -17,7 +23,7 @@ except Exception as e:
 st.title("📊 Dashboard")
 
 # Fetch dashboard statistics from the database
-stats = db_manager.get_dashboard_stats()
+stats = db_manager.get_dashboard_stats(account_id=account_id)
 
 # Display the dashboard statistics in columns if available
 if stats:
@@ -39,8 +45,8 @@ if stats:
     st.subheader("📄 Recente facturen")
     
     # Fetch all invoices from the database returns rows as a list of dictionaries
-    rows, headers = db_manager.get_all_invoices()
-    df_invoices = pd.DataFrame(rows, columns=headers)
+    rows= db_manager.get_invoices_by_account(account_id=account_id)
+    df_invoices = pd.DataFrame(rows)
     
     if not df_invoices.empty:
         st.dataframe(df_invoices, use_container_width=True, hide_index=True)

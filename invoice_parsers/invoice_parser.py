@@ -16,7 +16,7 @@ load_dotenv()
 
 class InvoiceParser:
     
-    MODELS_PREFERRED = ["models/gemini-3.8-flash"]
+    MODELS_PREFERRED = ["models/gemini-2.5-flash"]
                             
                                     
                         
@@ -48,6 +48,11 @@ class InvoiceParser:
         - total_ex_vat
         - vat_amount
         - total_inc_vat
+        - currency
+        - due_date
+        - supplier_vat_number
+        - supplier_chamber_of_commerce
+        - category
         
         BELANGRIJK:
         - Retourneer ALLEEN JSON
@@ -63,7 +68,12 @@ class InvoiceParser:
             "invoice_date": "2026-11-03",
             "total_ex_vat": 100.00,
             "vat_amount": 21.00,
-            "total_inc_vat": 121.00
+            "total_inc_vat": 121.00,
+            "currency": "EUR",
+            "due_date": "2026-11-10",
+            "supplier_vat_number": "NL123456789B01",
+            "supplier_chamber_of_commerce": "12345678",
+            "category": "Office Supplies"
         }}
 
         Invoice Text:
@@ -94,7 +104,18 @@ class InvoiceParser:
             print(response)
             print()
             
-            # Convert the response from JSON string to dictionary
+            response = response.strip()
+
+            start = response.find("{")
+            end = response.rfind("}")
+
+            if start == -1 or end == -1:
+                raise InvalidJSONResponseException(
+                    "Geen geldig JSON object gevonden"
+                )
+
+            response = response[start:end + 1]
+
             parsed_data = json.loads(response)
             
             

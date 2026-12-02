@@ -4,7 +4,14 @@ from db_management.database_manager import DatabaseManager
 
 from helper_file.booking_status import get_status_label
 
+from helper_file.auth_guard import require_login
+
+# Initialize the database manager and require user login before accessing the page
 db_manager = DatabaseManager()
+
+# Require user login before allowing access to this page
+account=require_login()
+account_id = account.id
 
 st.title("Controle Facturen")
 
@@ -15,7 +22,7 @@ status=st.selectbox("Selecteer de status van de facturen", ["NIEUW","GOEDGEKEURD
 if status:
     
     # Get invoices from the database based on the selected status
-    invoices = db_manager.get_invoices_by_status(status)
+    invoices = db_manager.get_invoices_by_status(status, account_id)
     
     # Display the invoices in a table if any are found
     if invoices:
@@ -50,7 +57,7 @@ if status:
          if st.button("✅ Goedkeuren"):
             
                 
-            db_manager.update_invoice_status(invoice_number["invoice_number"], "GOEDGEKEURD")
+            db_manager.update_invoice_status(invoice_number["invoice_number"], "GOEDGEKEURD", account_id)
             st.success(f"Factuur {select_invoice} is goedgekeurd.")
             
             st.rerun()

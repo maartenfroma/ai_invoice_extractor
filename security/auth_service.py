@@ -44,10 +44,11 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         # Probeer het nieuw aangemaakte account op te slaan in de database
         try:
             db.save_account(account)    
+            
+            print(f"Account succesvol opgeslagen: {account}")
         
         except Exception as e:
-            print(f"Fout bij het opslaan van account: {e}")
-            return None
+            raise AccountError(f"Fout bij het opslaan van account: {e}")    
 
         # Geef het succesvol geregistreerde account terug
         
