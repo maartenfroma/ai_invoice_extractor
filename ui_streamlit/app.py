@@ -62,7 +62,7 @@ settings_page = st.Page("pages/acc_settings.py", title="Settings", icon="⚙️"
 forgot_pw_page = st.Page("pages/forgot_pw.py", title="Forgot Password", icon="🔒")  
 
 # Reset password page for users who have received a password reset link
-reset_pw_page = st.Page("pages/reset_pw.py", title="Reset Password", icon="🔑")
+#reset_pw_page = st.Page("pages/reset_pw.py", title="Reset Password", icon="🔑")
 
 logged_in=st.session_state.get("logged_in", False)
 
@@ -71,6 +71,6 @@ if logged_in:
     pg=st.navigation([dash, upload_page, invoices_page, supplier_page, account_page, controle_page, export_summary, settings_page])
 
 else:
-    pg=st.navigation([login_page, register_page, forgot_pw_page, reset_pw_page])
+    pg=st.navigation([login_page, register_page, forgot_pw_page])
     
 pg.run()

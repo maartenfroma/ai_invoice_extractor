@@ -8,11 +8,15 @@ db = AccountDB()
 
 st.title("🔑 Nieuw wachtwoord instellen")
 
-token = st.session_state.get("reset_token") 
-if not token:
-    st.error("Ongeldige of ontbrekende reset token.")
+try:
+    token=st.query_params.get("token")
+    if not token:
+        st.error("Ongeldige of ontbrekende reset token.")
+        st.stop()
+except Exception as e:
+    st.error(f"Fout bij ophalen reset token: {e}")
     st.stop()   
-
+    
 # Vraag de gebruiker om het nieuwe wachtwoord in te voeren
 new_password = st.text_input("Nieuw wachtwoord", type="password")
 
