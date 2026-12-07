@@ -63,17 +63,21 @@ if st.button(
             account.id
         )
 
+        
+        
         # Maak de link voor het herstellen van het wachtwoord
         reset_link = (
-                f"https://facturen.fromadatasolutions.nl?reset_token={token}"
-            )
+                    f"https://facturen.fromadatasolutions.nl"
+                    f"?reset_token={token}"
+)
 
         # Verstuur de herstel e-mail met de gegenereerde link
-        send_pw_reset_email(
+        send_mail=send_pw_reset_email(
             email,
             reset_link
         )
                 
+        st.write(send_mail)
         
         st.success(
             "Herstelmail verzonden."

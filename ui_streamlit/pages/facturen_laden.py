@@ -1,6 +1,10 @@
 import streamlit as st
+from custom_exceptions.image_exceptions import ImageExtractionError
+from custom_exceptions.pdf_exceptions import PDFExtractionError
 from db_management.database_manager import DatabaseManager
+from pathlib import Path
 from invoice_extractor.pdf_extractor import PDFExtractor
+from invoice_extractor.image_extractor import ImageExtractor
 from invoice_parsers.invoice_parser import InvoiceParser
 from validators.invoice_validator import InvoiceValidator
 from validators.confidence_calculator import ConfidenceCalculator
@@ -31,7 +35,7 @@ st.title("Facturen laden")
 
 st.info("Upload hier uw facturen.")
 
-uploaded_files=st.file_uploader("Upload facturen", type=["pdf"], accept_multiple_files=True)
+uploaded_files=st.file_uploader("Upload facturen", type=["pdf", "jpg", "png", "jpeg"], accept_multiple_files=True)
 
 if uploaded_files:
     
@@ -40,12 +44,64 @@ if uploaded_files:
             
             # Extract invoice data from the uploaded PDF file
             # Returns a dictionary containing the extracted invoice data
-            pdf_extractor = PDFExtractor()
-            invoice_data = pdf_extractor.extract_text_from_pdf(uploaded_file)
+            
+            
+            #=============GET FILE EXTENSION AND CHOOSE EXTRACTOR BASED ON IT=============
+            
+            # Determine the file extension of the uploaded file to choose the appropriate extractor
+            # str lower case
+            extension=Path(uploaded_file.name).suffix.lower()
+            
+            try:
+                
+                # Choose the appropriate extractor based on the file extension
+                if extension == ".pdf":
+                    pdf_extractor = PDFExtractor()
+                    invoice_data = pdf_extractor.extract_text_from_pdf(uploaded_file)
+                
+                # If the file is an image, use the image extractor  
+                elif extension in [".jpg", ".png", ".jpeg"]:
+                    
+                    image_extractor = ImageExtractor()
+                    invoice_data = image_extractor.extract_text_from_image(uploaded_file)
+                    
+                else:
+                    st.error(f"Unsupported file type: {extension}")
+                    continue
+                
+                
+                st.text(invoice_data)
+            
+            except ImageExtractionError as e:
+                st.error(f"Error extracting image: {str(e)}")
+                continue
+            
+            except PDFExtractionError as e:
+                st.error(f"Error extracting PDF: {str(e)}")
+                continue
+            
+            except Exception as e:
+                st.error(f"Unexpected error: {str(e)}")
+                continue
+            
+                
+             #===========================================================================
+             
+             #====================PARSE INVOICE DATA=====================================
+                
             
             # Parse the extracted invoice data into a structured format
             invoice_parser = InvoiceParser(genai_client)
             parsed_invoice = invoice_parser.parse_invoice(invoice_data)
+            
+            st.subheader("Parsed Invoice Data")
+            st.write(parsed_invoice)
+            
+            if hasattr(parsed_invoice, "to_dict"):
+                st.write(parsed_invoice.to_dict())
+            
+             # Assign the current logged-in account's ID to the parsed invoice object
+            parsed_invoice.account_id = current_account.id
             
             st.write(type(parsed_invoice))
             st.write(parsed_invoice)    
@@ -78,8 +134,7 @@ if uploaded_files:
             # Check if an account is logged in before proceeding with invoice processing
            
             
-            # Assign the current logged-in account's ID to the parsed invoice object
-            parsed_invoice.account_id = current_account.id
+           
             
             try:
                 db_manager.insert_invoice(parsed_invoice)

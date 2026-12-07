@@ -114,10 +114,14 @@ def logout()->None:
         
     except Exception as e:
         raise AccountError(f"Onverwachte fout tijdens logout: {e}") 
-    
+
+# Functie om een wachtwoord reset token aan te maken voor een account
 def create_password_reset_token(account_id: int, expires_in_minutes: int = 60) -> str | None:
     
+    # Initializeer de databaseverbinding voor accountbeheer
     db = None
+    
+    # Probeer het token aan te maken en op te slaan in de database  
     try:
         db = AccountDB()
         token = secrets.token_urlsafe(32)

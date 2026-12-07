@@ -37,11 +37,15 @@ class InvoiceValidator:
         
         if not self.invoice:
             raise ValueError("Geen factuurgegevens verstrekt")
+        
+        
     
     # Validate the invoice data and return a 
     # tuple indicating validity and error messages
     
     def validate(self) -> tuple: 
+        
+        logger.info(f"Factuurgegevens validatie gestart: {self.invoice}")  
         
         # Validate the invoice by checking supplier, invoice number, date, and totals   
         # All are True if valid, False otherwise
@@ -79,16 +83,25 @@ class InvoiceValidator:
     # Returns True if the supplier field is non-empty, False otherwise
     def _validate_supplier(self) -> tuple[bool, str]:
         
+        if not self.invoice.supplier:
+            logger.error("Veld 'Leverancier' is leeg")
+            return False, "Leverancier is leeg"
+        
         if not self.invoice.supplier.strip():
             return False, "Leverancier is leeg"
+        
         return True, ""
     
     # Validate the invoice number field in the invoice
     # Returns True if the invoice number matches the expected pattern, False otherwise
     def _validate_invoice_number(self) -> tuple[bool, str]:
         
+        if not self.invoice.invoice_number:
+            logger.error("Veld 'Factuurnummer' is leeg")
+            return False, "Factuurnummer is leeg"
         
         if not re.match(r"^[A-Za-z0-9\-_\/]+$", self.invoice.invoice_number.strip()):
+            logger.error("Ongeldig factuurnummer formaat")
             return False, "Ongeldig factuurnummer"
         return True, ""
 
@@ -105,6 +118,7 @@ class InvoiceValidator:
                 datetime.strptime(self.invoice.invoice_date.strip(), fmt)
                 return True, ""
             except (ValueError, AttributeError):
+                logger.error("Ongeldig datumformaat")
                 pass
             
         return False, "Ongeldig datumformaat"
@@ -112,10 +126,19 @@ class InvoiceValidator:
     # Validate the totals in the invoice
     # Returns True if the sum of total_ex_vat and vat_amount matches total_inc_vat within a small tolerance, False otherwise            
     def _validate_totals(self) -> tuple[bool, str]:
-        calculated_total = float(self.invoice.total_ex_vat) + float(self.invoice.vat_amount)
-        if not abs(calculated_total - float(self.invoice.total_inc_vat)) <= 0.01:
-            return False, "Totalen komen niet overeen"
-        return True, ""
+        
+        try:
+            calculated_total = float(self.invoice.total_ex_vat) + float(self.invoice.vat_amount)
+            if not abs(calculated_total - float(self.invoice.total_inc_vat)) <= 0.01:
+                logger.error("Totalen komen niet overeen")
+                return False, "Totalen komen niet overeen"
+            
+            return True, ""
+        
+        
+        except (ValueError, TypeError):
+            logger.error("Ongeldige totalen")
+            return False, "Ongeldige totalen"
        
     def _validate_confidence(self) -> tuple[bool, str]:
         
@@ -127,11 +150,26 @@ class InvoiceValidator:
     # Validate the VAT amount in the invoice
     # Returns True if the VAT amount matches the difference between total_inc_vat and total_ex_vat within a small tolerance, False otherwise
     def _validate_vat_amount(self) -> tuple[bool, str]:
+    
+        
+        if self.invoice.total_inc_vat is None:
+            logger.error("Totaal inclusief BTW ontbreekt")
+            return False, "Totaal inclusief BTW ontbreekt"
+        
+        if self.invoice.total_ex_vat is None:
+            logger.error("Totaal exclusief BTW ontbreekt")
+            return False, "Totaal exclusief BTW ontbreekt"  
+        
+        if self.invoice.vat_amount is None:
+            logger.error("BTW bedrag ontbreekt")
+            return False, "BTW bedrag ontbreekt"
         
         calculated_vat = float(self.invoice.total_inc_vat) - float(self.invoice.total_ex_vat)
         
         if not abs(calculated_vat - float(self.invoice.vat_amount)) <= 0.01:
+            logger.error("BTW bedrag komt niet overeen")
             return False, "BTW bedrag komt niet overeen"
+        logger.info("BTW bedrag is correct")
         return True, ""
         
     

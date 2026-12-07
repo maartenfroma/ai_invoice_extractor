@@ -5,6 +5,11 @@ from config import DB_HOST, DB_NAME, DB_PORT, DB_USER, DB_PASSWORD
 from models.account import Account
 
 from psycopg.rows import dict_row
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
+
 
 
 # AccountDB class for managing account-related database operations using psycopg and PostgreSQL
@@ -249,13 +254,19 @@ class AccountDB:
             self.conn.commit()
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
+            logging.error(f"Fout bij het opslaan van password reset token: {e}")
             raise
         finally:
             cursor.close()  
-            
+      
+    # Retrieve a password reset token from the database by token value  
     def get_password_reset_token(self, token:str):
         
+        cursor = None
+        
+        # Initialize the result variable to None
         try:
+            # Create a cursor for executing the SQL query
             cursor = self.conn.cursor(row_factory=dict_row)
             cursor.execute("""
                 SELECT *
@@ -265,11 +276,17 @@ class AccountDB:
             """, (token,))
             
         
+            # Fetch the first row from the result set, if any   
             result=cursor.fetchone()
+            
+            logging.info(f"Password reset token retrieved: {result}")
+            
+            # Return the retrieved password reset token, or None if not found
             return result
         
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
+            logging.error(f"Fout bij het ophalen van password reset token: {e}")
             raise
             
         
@@ -294,6 +311,7 @@ class AccountDB:
             
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
+            logging.error(f"Fout bij het markeren van password reset token als gebruikt: {e}")
             raise
         finally:
             cursor.close()  
@@ -315,6 +333,8 @@ class AccountDB:
             
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
+            logging.error(f"Fout bij het verwijderen van verlopen password reset tokens: {e}")
+            
             raise
 
         finally:

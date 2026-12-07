@@ -1,6 +1,11 @@
 import streamlit as st
 from db_management.account_db import AccountDB
 
+import logging
+
+# Set up logging
+logging.basicConfig(level=logging.INFO, force=True)
+
 # Initialize the database connection for account management
 db = AccountDB()
 
@@ -14,12 +19,10 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
     )
-# Check for reset token in query parameters and redirect to reset password page if present
-reset_token=st.query_params.get("reset_token")
 
-if reset_token:
-    st.session_state["reset_token"] = reset_token
-    st.switch_page("pages/reset_pw.py") 
+
+
+
 
 # Check if the user has a reset token in the query parameters and redirect to the reset password page if present
 if "logged_in" not in st.session_state:
@@ -59,18 +62,29 @@ account_page = st.Page("pages/account.py", title="Account", icon="👤")
 settings_page = st.Page("pages/acc_settings.py", title="Settings", icon="⚙️") 
 
 # Forgot password page for users who need to reset their password
-forgot_pw_page = st.Page("pages/forgot_pw.py", title="Forgot Password", icon="🔒")  
+forgot_pw_page = st.Page("pages/forgot_pw.py", title="Forgot Password", icon="🔒") 
 
 # Reset password page for users who have received a password reset link
-#reset_pw_page = st.Page("pages/reset_pw.py", title="Reset Password", icon="🔑")
+reset_pw_page = st.Page("pages/reset_pw.py", title="Reset Password", icon="🔑") 
 
+# Get the reset token from the query parameters if available
+reset_token = st.query_params.get("reset_token")
+
+# Check the user's login status and determine which page to display
 logged_in=st.session_state.get("logged_in", False)
 
-if logged_in:
-    # Set up the navigation for switching between pages
-    pg=st.navigation([dash, upload_page, invoices_page, supplier_page, account_page, controle_page, export_summary, settings_page])
+# Determine which page to display based on the reset token and login status
+if reset_token:
+    st.session_state["reset_token"] = reset_token   
+    page=reset_pw_page  
 
+# If the user is logged in, show the main navigation pages
+elif logged_in:
+    page=st.navigation([dash, upload_page, invoices_page, supplier_page, account_page, controle_page, export_summary, settings_page])
+
+# If the user is not logged in, show the authentication pages
 else:
-    pg=st.navigation([login_page, register_page, forgot_pw_page])
+    page=st.navigation([login_page, register_page, forgot_pw_page, reset_pw_page])
     
-pg.run()
+# Run the selected page
+page.run()

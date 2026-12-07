@@ -69,4 +69,5 @@ with col2:
         "Wachtwoord vergeten?",
         use_container_width=True
     ):
+        # Navigeer naar de pagina voor het vergeten van het wachtwoord
         st.switch_page("pages/forgot_pw.py")
