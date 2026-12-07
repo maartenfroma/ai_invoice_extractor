@@ -76,8 +76,7 @@ if st.button(
             email,
             reset_link
         )
-                
-        st.write(send_mail)
+        
         
         st.success(
             "Herstelmail verzonden."
