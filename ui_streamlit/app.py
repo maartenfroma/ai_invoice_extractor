@@ -76,7 +76,7 @@ logged_in=st.session_state.get("logged_in", False)
 # Determine which page to display based on the reset token and login status
 if reset_token:
     st.session_state["reset_token"] = reset_token   
-    page=reset_pw_page  
+    page=st.navigation([reset_pw_page])
 
 # If the user is logged in, show the main navigation pages
 elif logged_in:
