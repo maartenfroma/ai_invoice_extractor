@@ -22,6 +22,17 @@ class ConfidenceCalculator:
     # Calculate the confidence score for the invoice
     def calculate_confidence(self) -> float:
        
+        logger.warning(
+            f"""
+                supplier={self.invoice.supplier}
+                invoice_number={self.invoice.invoice_number}
+                invoice_date={self.invoice.invoice_date}
+                total_ex_vat={self.invoice.total_ex_vat}
+                vat_amount={self.invoice.vat_amount}
+                total_inc_vat={self.invoice.total_inc_vat}
+                is_valid={self.is_valid}
+                """
+                        )
 
         # Initialize confidence score
         confidence = 100

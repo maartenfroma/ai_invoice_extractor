@@ -1,6 +1,7 @@
 import easyocr  
 from PIL import Image
 from custom_exceptions.image_exceptions import ImageExtractionError
+from invoice_extractor.image_preprocessor import ImagePreprocessor
 from helper_file.supported_languages import get_ocr_list
 import logging
 import numpy as np
@@ -37,8 +38,9 @@ class ImageExtractor:
             logger.info(f"Tekst extraheren uit afbeelding: {getattr(file, 'name', '')}")
             logger.info(f"Gebruik van ondersteunde talen: {self.supported_languages}")
             
-            image_array=np.array(image, dtype=np.uint8)
-            
+            preprocessor = ImagePreprocessor(image)
+            image_array = preprocessor.preprocess()
+
             result = self.reader.readtext(image_array)
             
             logger.info(f"Raw OCR result: {result}")    

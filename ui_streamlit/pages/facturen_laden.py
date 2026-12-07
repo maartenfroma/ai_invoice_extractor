@@ -94,23 +94,26 @@ if uploaded_files:
             invoice_parser = InvoiceParser(genai_client)
             parsed_invoice = invoice_parser.parse_invoice(invoice_data)
             
-            st.subheader("Parsed Invoice Data")
-            st.write(parsed_invoice)
-            
-            if hasattr(parsed_invoice, "to_dict"):
-                st.write(parsed_invoice.to_dict())
+            st.write("=== DEBUG PARSED INVOICE ===")
+
+            st.write("supplier:", parsed_invoice.supplier)
+            st.write("invoice_number:", parsed_invoice.invoice_number)
+            st.write("invoice_date:", parsed_invoice.invoice_date)
+            st.write("total_ex_vat:", parsed_invoice.total_ex_vat)
+            st.write("vat_amount:", parsed_invoice.vat_amount)
+            st.write("total_inc_vat:", parsed_invoice.total_inc_vat)
             
              # Assign the current logged-in account's ID to the parsed invoice object
             parsed_invoice.account_id = current_account.id
-            
-            st.write(type(parsed_invoice))
-            st.write(parsed_invoice)    
             
             # Validate the parsed invoice data
             validator=InvoiceValidator(parsed_invoice)
             
             # Returns a tuple indicating whether the invoice is valid and any validation error messages
             is_valid, validation_error= validator.validate()
+            
+            st.write("Validation error:", validation_error)
+            st.write("Is valid:", is_valid) 
             
             if is_valid:
                 
