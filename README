@@ -8,7 +8,7 @@ The application automates invoice extraction, validation, storage, and analysis,
 
 ### Dashboard
 - Total invoices
-- Total invoice value
+- Total invoice value EUR
 - Total VAT amount
 - Total suppliers
 - Recent invoice overview

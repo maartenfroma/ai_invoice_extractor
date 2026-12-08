@@ -14,10 +14,10 @@ db = AccountDB()
 
 # Check if the user is logged in and redirect if not
 if not account:
-    st.error("U bent niet ingelogd.")
+    st.error("You are not logged in.")
     st.stop()   
 
-st.title("👤 Mijn Account")
+st.title("👤 My Account")
 
 col1, col2, col3 = st.columns(3)
 
@@ -25,13 +25,13 @@ col1, col2, col3 = st.columns(3)
 #========================Personal Info========================
 
 with col1:
-    st.metric("Naam", account.name)
+    st.metric("Name", account.name)
     
 with col2:
-    st.metric("Bedrijf", account.company_name)
+    st.metric("Company", account.company_name)
     
 with col3:
-    st.metric("Beschikbare tegoed", account.credit_balance)   
+    st.metric("Available credits", account.credit_balance)   
     
 st.divider()
 
@@ -39,57 +39,57 @@ st.divider()
 
 with st.container(border=True): 
     
-    st.subheader("Accountgegevens")
+    st.subheader("Account Information")
     
-    st.write(f"**E-mail:** {account.email}")
+    st.write(f"**Email:** {account.email}")
    
     if hasattr(account, "created_at") and account.created_at:
         
-        st.write(f"**Account aangemaakt op:** {account.created_at:%d-%m-%Y}")
+        st.write(f"**Account created on:** {account.created_at:%d-%m-%Y}")
         
 st.divider()    
 
 
 #========================Security========================   
 with st.container(border=True):
-    st.subheader("🔒 Beveiliging")
+    st.subheader("🔒 Security")
     
     current_password = st.text_input(
-        "Huidig wachtwoord",
+        "Current Password",
         type="password",
-        placeholder="Voer uw huidige wachtwoord in"
+        placeholder="Enter your current password"
     )
     
     new_password = st.text_input(
-        "Nieuw wachtwoord",
+        "New Password",
         type="password",
-        placeholder="Voer uw nieuwe wachtwoord in"
+        placeholder="Enter your new password"
     )   
     
     confirm_password = st.text_input(
-        "Bevestig nieuw wachtwoord",
+        "Confirm New Password",
         type="password",
-        placeholder="Bevestig uw nieuwe wachtwoord"
+        placeholder="Confirm your new password"
     )   
 
     if st.button(
-        "Wachtwoord wijzigen",
+        "Change Password",
         use_container_width=True
     ):
         if not verify_password(current_password, account.password_hash):
             
-            st.error("Huidig wachtwoord is onjuist.")
+            st.error("Current password is incorrect.")
             
         elif new_password != confirm_password:
-            st.error("Nieuw wachtwoord en bevestiging komen niet overeen.")
+            st.error("New password and confirmation do not match.")
             
         elif len(new_password) < 8:
-            st.error("Nieuw wachtwoord moet minimaal 8 tekens bevatten.")
+            st.error("New password must be at least 8 characters long.")
             
         else:
             password_hash = hash_password(new_password)
             db.update_password(account.id, password_hash)
-            st.success("Wachtwoord succesvol gewijzigd.")
+            st.success("Password successfully changed.")
             
             
 
@@ -98,30 +98,30 @@ st.divider()
 #========================Billing========================    
 
 with st.container(border=True):
-    st.subheader("💳 Facturatie")
+    st.subheader("💳 Billing")
 
     col1, col2 = st.columns(2)
 
     with col1:
         if st.button(
-            "Credits kopen",
+            "Buy Credits",
             use_container_width=True
         ):
-            st.info("Betaalpagina volgt.")
+            st.info("Payment page coming soon.")
 
     with col2:
         if st.button(
-            "Aankoopgeschiedenis",
+            "Purchase History",
             use_container_width=True
         ):
-            st.info("Overzicht volgt.")
+            st.info("Overview coming soon.")
 
 st.divider()
 
 #========================Logout========================
 
 if st.button(
-    "🚪 Uitloggen",
+    "🚪 Logout",
     type="secondary",
     use_container_width=True
 ):

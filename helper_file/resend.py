@@ -16,8 +16,8 @@ def send_pw_reset_email(
     result = resend.Emails.send({
         "from": "support@fromadatasolutions.nl",
         "to": [email],
-        "subject": "Wachtwoord herstellen",
-        "html": f"<h1>Wachtwoord herstellen</h1><p>Klik op de volgende link om je wachtwoord te herstellen: <a href='{reset_link}'>{reset_link}</a></p>"
+        "subject": "Reset your password",
+        "html": f"<h1>Reset your password</h1><p>Click the following link to reset your password: <a href='{reset_link}'>{reset_link}</a></p>"
     })
 
     print(f"Password reset email sent to {email}")

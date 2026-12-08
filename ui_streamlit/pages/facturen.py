@@ -10,7 +10,7 @@ db = DatabaseManager()
 # make sure the invoice table exists before fetching invoices
 db.create_invoice_table()
 
-st.title("📋 Factuuroverzicht")
+st.title("📋 Invoices")
 
 # Require user to be logged in and get the account object
 current_account = require_login()
@@ -31,22 +31,22 @@ if rows:
     
     if selected_ids:
         
-        st.warning(f"Geselecteerde factuur IDs: {selected_ids}")
+        st.warning(f"Selected invoice IDs: {selected_ids}")
         
-        if st.button("🗑 Verwijder geselecteerde facturen"):
+        if st.button("🗑 Delete selected invoices"):
             
             db.delete_invoices(selected_ids)
             
-            st.success("Geselecteerde facturen zijn verwijderd.")
+            st.success("Selected invoices have been deleted.")
             
             st.rerun()
     
 else:
-    st.write("Geen facturen gevonden.") 
+    st.write("No invoices found.") 
 
 # Search for invoices based on supplier or invoice number
 search_term = st.selectbox(
-    "Zoek facturen op leverancier of factuurnummer",
+    "Search invoices by supplier or invoice number",
     options=[""] + [str(row["invoice_number"]) for row in rows] + 
     [str(row["supplier"]) for row in rows]
 )
@@ -58,6 +58,6 @@ if search_term:
         df = pd.DataFrame(filtered_rows, columns=headers)
         st.dataframe(df, use_container_width=True, hide_index=True)
     else:
-        st.write("Geen facturen gevonden voor de zoekterm.")
+        st.write("No invoices found for the search term.")
     
 

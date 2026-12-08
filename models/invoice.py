@@ -37,7 +37,7 @@ class Invoice:
     
     # Metadata
     confidence: int=0   
-    booking_status: str="NIEUW"
+    booking_status: str="NEW"
  
     # Source of the invoice data
     source_file: str=""
@@ -85,7 +85,7 @@ class Invoice:
             
             # Metadata
             confidence=data.get("confidence", 0),
-            booking_status=data.get("booking_status", ""),
+            booking_status=data.get("booking_status", "NEW"),
             
             # Source of the invoice data
             source_file=data.get("source_file", "")

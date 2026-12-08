@@ -9,69 +9,69 @@ from security.auth_service import (
     create_password_reset_token
 )
 
-# Pagina voor het herstellen van het wachtwoord
+# Page for password recovery
 
-# Initialiseer de databaseverbinding
+# Initialize the database connection
 db = AccountDB()
 
-st.title("🔑 Wachtwoord herstellen")
+st.title("🔑 Password Recovery")
 
 st.info(
-    "Voer uw e-mailadres in om een herstelmail te ontvangen."
+    "Enter your email address to receive a password recovery email."
 )
 
-# Vraag de gebruiker om zijn e-mailadres in te voeren
+# Ask the user to enter their email address
 email = st.text_input(
-    "E-mailadres"
+    "Email"
 )
 
-# Verwerk het verzenden van de herstel e-mail bij het klikken op de knop
+# Process sending the recovery email when the button is clicked
 if st.button(
-    "Verzend herstel e-mail",
+    "Send recovery email",
     use_container_width=True
 ):
     
 
     try:
 
-        # Controleer of het e-mailadres is ingevuld en geldig
+        # Check if the email address is entered and valid
         if not email.strip():
             st.error(
-                "E-mailadres is verplicht."
+                "Email address is required."
             )
             st.stop()
             
         if not is_valid_email(email):
             st.error(
-                "Ongeldig e-mailadres."
+                "Invalid email address."
             )
             st.stop()
 
-        # Controleer of er een account bestaat met het opgegeven e-mailadres
+        # Check if an account exists with the provided email address
         # Returns account object if found, otherwise None
         account = db.get_by_email(email)
         
-        # Als er geen account is gevonden, geef een foutmelding
+        # If no account is found, display an error message
         if not account:
             st.error(
-                "Geen account gevonden met dit e-mailadres."
+                "No account found with this email address."
             )
             st.stop()
 
-        # Genereer een token voor het herstellen van het wachtwoord
+        # Generate a token for password recovery
         token = create_password_reset_token(
             account.id
         )
 
         
         
-        # Maak de link voor het herstellen van het wachtwoord
+        # Create the password recovery link
         reset_link = (
                     f"https://facturen.fromadatasolutions.nl"
                     f"?reset_token={token}"
 )
 
-        # Verstuur de herstel e-mail met de gegenereerde link
+        # Send the recovery email with the generated link
         send_mail=send_pw_reset_email(
             email,
             reset_link
@@ -79,14 +79,14 @@ if st.button(
         
         
         st.success(
-            "Herstelmail verzonden."
+            "Recovery email sent."
         )
 
     except Exception as e:
 
-        st.error(
-            f"Fout bij verzenden: {e}"
-        )
+                st.error(
+                    f"Error sending recovery email: {e}"
+                )
 
     finally:
         if db:

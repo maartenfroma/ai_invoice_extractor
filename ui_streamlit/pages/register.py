@@ -6,50 +6,50 @@ from custom_exceptions.account_exceptions import AccountError, AccountAlreadyExi
 
 # Registration page for Factuur Piloot
 st.set_page_config(
-    page_title="Registreren",
+    page_title="Register",
     page_icon="📝"
 )
 
 # Registration page title and caption
-st.title("📝 Registreren")
-st.caption("Maak een nieuw account aan")
+st.title("📝 Register")
+st.caption("Create a new account")
 
 # Registration form
 with st.form("register_form"):
     
     # Input fields for name, email, and password
-    name = st.text_input("Naam")
-    email = st.text_input("E-mailadres")
-    company_name = st.text_input("Bedrijfsnaam")
-    password = st.text_input("Wachtwoord", type="password")
-    confirm_password = st.text_input("Bevestig wachtwoord", type="password")
+    name = st.text_input("Name")
+    email = st.text_input("Email address")
+    company_name = st.text_input("Company name")
+    password = st.text_input("Password", type="password")
+    confirm_password = st.text_input("Confirm password", type="password")
 
     # Handle form submission and registration
-    if st.form_submit_button("Registreren"):
+    if st.form_submit_button("Register"):
         try:
             # Check if name, email, and password are provided
             if not name.strip():
-                st.error("Naam is verplicht")
+                st.error("Name is required")
                 st.stop()
                 
             if not email.strip():
-                st.error("E-mailadres is verplicht")
+                st.error("Email address is required")
                 st.stop()
                 
             if not company_name.strip():
-                st.error("Bedrijfsnaam is verplicht")
+                st.error("Company name is required")
                 st.stop()
                 
             if not password:
-                st.error("Wachtwoord is verplicht")
+                st.error("Password is required")
                 st.stop()
                 
             if not confirm_password:
-                st.error("Bevestig wachtwoord is verplicht")
+                st.error("Confirm password is required")
                 st.stop()
                 
             if password != confirm_password:
-                st.error("Wachtwoorden komen niet overeen")
+                st.error("Passwords do not match")
                 st.stop()
 
         
@@ -64,14 +64,14 @@ with st.form("register_form"):
             st.session_state.account = account
 
             # Show success message and reload the page
-            st.success(f"Succesvol geregistreerd als {account.name}")
+            st.success(f"Successfully registered as {account.name}")
             st.rerun()
 
         except AccountAlreadyExistsError as e:
-            st.error(f"Account bestaat al: {e}")
+            st.error(f"Account already exists: {e}")
 
         except AccountError as e:
-            st.error(f"Onverwachte fout: {e}")
+            st.error(f"Unexpected error: {e}")
 
         except Exception as e:
-            st.error(f"Onbekende fout: {e}")    
+            st.error(f"Unknown error: {e}")    

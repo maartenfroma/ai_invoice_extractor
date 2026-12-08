@@ -15,7 +15,7 @@ db.create_table_pw_reset()
 
 # Set up the Streamlit page configuration
 st.set_page_config(
-    page_title="Factuuur AI Piloot",
+    page_title="AI Invoice Pilot",
     page_icon="📊",
     layout="wide"
     )
@@ -35,16 +35,16 @@ if "account" not in st.session_state:
 dash=st.Page("pages/dashboard.py",title="Dashboard", icon="📊")
 
 # Set up the upload page for loading invoices
-upload_page = st.Page("pages/facturen_laden.py", title="Facturen laden", icon="📤") 
+upload_page = st.Page("pages/facturen_laden.py", title="Load Invoices", icon="📤") 
 
 # Set up the invoice page for viewing invoices
-invoices_page = st.Page("pages/facturen.py", title="Facturen", icon="📄")
+invoices_page = st.Page("pages/facturen.py", title="Invoices", icon="📄")
 
 # Set up the supplier page for managing suppliers
-supplier_page = st.Page("pages/leveranciers.py", title="Leveranciers", icon="🏢")
+supplier_page = st.Page("pages/leveranciers.py", title="Suppliers", icon="🏢")
 
 # Set up the control page for reviewing invoices
-controle_page = st.Page("pages/controle_facturen.py", title="Controle", icon="✔️") 
+controle_page = st.Page("pages/controle_facturen.py", title="Control", icon="✔️") 
 
 # Set up the export summary page for viewing export summaries
 export_summary=st.Page("pages/export_summary.py", title="Export Summary", icon="📦")

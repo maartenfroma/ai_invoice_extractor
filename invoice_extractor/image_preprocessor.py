@@ -20,13 +20,13 @@ class ImagePreprocessor:
             # RGB -> Grayscale
             gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
 
-            # Contrast verhogen
+            # Increase contrast
             gray = cv2.equalizeHist(gray)
 
-            # Licht blur om ruis te verminderen
+            # Light blur to reduce noise
             gray = cv2.GaussianBlur(gray, (3, 3), 0)
 
-            # Adaptive threshold voor documenten
+            # Adaptive threshold for documents
             binary = cv2.adaptiveThreshold(
                 gray,
                 255,
@@ -36,7 +36,7 @@ class ImagePreprocessor:
                 10
             )
 
-            # OCR werkt vaak beter op grotere afbeeldingen
+            # OCR often works better on larger images
             height, width = binary.shape
 
             if width < 2000:
@@ -49,13 +49,13 @@ class ImagePreprocessor:
                 )
 
             logger.info(
-                f"Preprocessing voltooid. Grootte: {binary.shape}"
+                f"Preprocessing completed. Size: {binary.shape}"
             )
 
             return binary
 
         except Exception as e:
             logger.error(
-                f"Fout tijdens preprocessing: {e}"
+                f"Error during preprocessing: {e}"
             )
             raise

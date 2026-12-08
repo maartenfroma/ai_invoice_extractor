@@ -20,11 +20,11 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         # Geeft het bestaande account terug als het wordt gevonden, anders None
         existing_account = db.get_by_email(email)
         
-        print(f"Bestaand account gevonden: {existing_account}")
+        print(f"Existing account: {existing_account}")
         
         # Als er een bestaand account wordt gevonden, genereer een fout om dubbele registratie te voorkomen
         if existing_account:
-            raise AccountAlreadyExistsError("Account met dit e-mailadres bestaat al")
+            raise AccountAlreadyExistsError("Account with this email already exists")
 
         
         # Hash het opgegeven wachtwoord met behulp van de hash_password functie
@@ -45,10 +45,10 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         try:
             db.save_account(account)    
             
-            print(f"Account succesvol opgeslagen: {account}")
+            print(f"Account successfully saved: {account}")
         
         except Exception as e:
-            raise AccountError(f"Fout bij het opslaan van account: {e}")    
+            raise AccountError(f"Error saving account: {e}")    
 
         # Geef het succesvol geregistreerde account terug
         
@@ -58,7 +58,7 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         raise
     
     except Exception as e:
-        raise AccountError(f"Onverwachte fout tijdens registratie: {e}")    
+        raise AccountError(f"Unexpected error during registration: {e}")    
     
     
     finally:
@@ -79,11 +79,11 @@ def login(email:str, password:str)->Account:
         
         # Controleer of het account bestaat
         if not account:
-            raise AccountNotFoundError("Account met dit e-mailadres bestaat niet")
+            raise AccountNotFoundError("Account with this email does not exist")
         
         # Controleer of het opgegeven wachtwoord overeenkomt met de opgeslagen hash
         if not verify_password(password, account.password_hash):
-            raise AccountLoginError("Ongeldig wachtwoord")
+            raise AccountLoginError("Invalid password")
         
         # Login succesvol, geef het account terug
         return account
@@ -92,7 +92,7 @@ def login(email:str, password:str)->Account:
         raise
     
     except Exception as e:
-        raise AccountError(f"Onverwachte fout tijdens login: {e}")
+        raise AccountError(f"Unexpected error during login: {e}")
     
     finally:
         if db:
@@ -110,10 +110,10 @@ def logout()->None:
         st.session_state.clear()
         st.rerun()
 
-        print("Uitloggen succesvol")
+        print("Logout successful")
         
     except Exception as e:
-        raise AccountError(f"Onverwachte fout tijdens logout: {e}") 
+        raise AccountError(f"Unexpected error during logout: {e}") 
 
 # Functie om een wachtwoord reset token aan te maken voor een account
 def create_password_reset_token(account_id: int, expires_in_minutes: int = 60) -> str | None:
@@ -132,7 +132,7 @@ def create_password_reset_token(account_id: int, expires_in_minutes: int = 60) -
         return token
     
     except Exception as e:
-        print(f"Fout bij het aanmaken van password reset token: {e}")
+        print(f"Error creating password reset token: {e}")
         return None
     
     finally:

@@ -6,18 +6,17 @@ from pathlib import Path
 from invoice_extractor.pdf_extractor import PDFExtractor
 from invoice_extractor.image_extractor import ImageExtractor
 from invoice_parsers.invoice_parser import InvoiceParser
+
 from validators.invoice_validator import InvoiceValidator
 from validators.confidence_calculator import ConfidenceCalculator
 from helper_file.booking_status import get_status_label
+from helper_file.booking_status import(STATUS_NEW, STATUS_VALIDATED, STATUS_REJECTED, STATUS_BOOKED, STATUS_PAID)
 from helper_file.auth_guard import require_login
 from helper_file.currency_converter import CurrencyConverter
 import time
 from google import genai
 import os
 from dotenv import load_dotenv
-
-
-
 
 
 load_dotenv()
@@ -37,11 +36,11 @@ db_manager.create_invoice_table()
 # Initialize the GenAI client
 genai_client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
-st.title("Facturen laden")
+st.title("Upload invoices")
 
-st.info("Upload hier uw facturen.")
+st.info("Upload your invoices here.")
 
-uploaded_files=st.file_uploader("Upload facturen", type=["pdf", "jpg", "png", "jpeg"], accept_multiple_files=True)
+uploaded_files=st.file_uploader("Upload invoices", type=["pdf", "jpg", "png", "jpeg"], accept_multiple_files=True)
 
 
 
@@ -139,7 +138,7 @@ if uploaded_files:
             except Exception as e:
 
                 st.warning(
-                    f"Valuta conversie mislukt: {e}"
+                    f"Currency conversion failed: {e}"
                 )
 
                 parsed_invoice.exchange_rate = 1.0
@@ -156,7 +155,7 @@ if uploaded_files:
             
         
             
-             # Assign the current logged-in account's ID to the parsed invoice object
+            # Assign the current logged-in account's ID to the parsed invoice object
             parsed_invoice.account_id = current_account.id
             
             # Validate the parsed invoice data
@@ -168,12 +167,12 @@ if uploaded_files:
             
             if is_valid:
                 
-                status="GOEDGEKEURD"
+                status=STATUS_VALIDATED
                 parsed_invoice.booking_status = status
                 st.success(get_status_label(status))
                 
             else:
-                status="AFGEKEURD"
+                status=STATUS_REJECTED
                 parsed_invoice.booking_status = status
                 st.error(get_status_label(status))
             
@@ -192,10 +191,10 @@ if uploaded_files:
            
             try:
                 db_manager.insert_invoice(parsed_invoice)
-                st.write(f"factuur geladen: {uploaded_file.name}")
+                st.write(f"invoice uploaded: {uploaded_file.name}")
                             
             except Exception as e:
-                st.error(f"Factuur laden mislukt: {e}")
+                st.error(f"Invoice upload failed: {e}")
             
         
             
@@ -212,8 +211,8 @@ if uploaded_files:
                 eta = f"{minutes} min {seconds} sec"
 
             status_text.text(
-                f"Bestand {idx + 1}/{total_files} "
-                f"| resterend ongeveer {eta}"
+                f"File {idx + 1}/{total_files} "
+                f"| remaining approximately {eta}"
             )
             
             st.text(f"Elapsed time: {elapsed_time:.2f} seconds")
@@ -225,8 +224,8 @@ if uploaded_files:
     progress_bar.progress(1.0)  
     
     # Display the final status message indicating all invoices have been processed  
-    status_text.text(f"✅ {total_files} facturen verwerkt")
+    status_text.text(f"✅ {total_files} invoices processed")
     
-    st.success("Alle facturen zijn geladen.")
+    st.success("All invoices have been uploaded.")
           
          

@@ -30,7 +30,7 @@ class InvoiceParser:
         
         # Initialize the invoice parser
         self.genai_client = genai_client    
-        logger.info("Initialiseren van InvoiceParser")
+        logger.info("Initializing InvoiceParser")
         
     # Parse the given invoice text using the GenAI 
     # client and return the parsed data as a dictionary
@@ -38,9 +38,9 @@ class InvoiceParser:
     def parse_invoice(self, invoice_text: str) -> Invoice:
         
         prompt=f"""
-        Extraheer de factuurinformatie en retourneer ALLEEN geldige JSON.
+        Extract the invoice information and return ONLY valid JSON.
 
-        Vereiste velden:
+        Required fields:
 
         - supplier
         - invoice_number
@@ -54,13 +54,14 @@ class InvoiceParser:
         - supplier_chamber_of_commerce
         - category
         
-        BELANGRIJK:
-        - Retourneer ALLEEN JSON
-        - Geen markdown
-        - Geen uitleg
-        - invoice_date moet altijd in YYYY-MM-DD formaat zijn
+        IMPORTANT:
+        - Return ONLY JSON
+        - No markdown
+        - No explanation
+        - invoice_date must always be in YYYY-MM-DD format
         
-        Example:
+        
+        Invoice JSON example:
 
         {{
             "supplier": "Example BV",
@@ -111,7 +112,7 @@ class InvoiceParser:
 
             if start == -1 or end == -1:
                 raise InvalidJSONResponseException(
-                    "Geen geldig JSON object gevonden"
+                    "No valid JSON object found"
                 )
 
             response = response[start:end + 1]
@@ -122,11 +123,11 @@ class InvoiceParser:
         
         # If JSON parsing fails, an exception will be raised and handled above
         except json.JSONDecodeError as e:
-            logger.error(f"Foute JSON response: {e}")
-            raise InvalidJSONResponseException(f"Foute JSON response: {e}") from e
+            logger.error(f"Invalid JSON response: {e}")
+            raise InvalidJSONResponseException(f"Invalid JSON response: {e}") from e
 
         # Log the parsed data for debugging purposes
-        logger.info(f"Geparste factuurdata: {parsed_data}")
+        logger.info(f"Parsed invoice data: {parsed_data}")
         
         # Return the invoice object created from the parsed data
         return Invoice.from_dict(parsed_data)
@@ -141,30 +142,30 @@ class InvoiceParser:
         available_models=list(self.genai_client.models.list())
         
         for model in available_models:
-            print(f"Gevonden model: {model.name}")
+            print(f"Found model: {model.name}")
         
         # Extract the model names from the available models
         list_models=[model.name for model in available_models]
         
         # Log the available models for debugging purposes
-        logger.info(f"Beschikbare modellen: {list_models}") 
+        logger.info(f"Available models: {list_models}") 
         for model in self.MODELS_PREFERRED:
             
-            print("Voorkeur:", self.MODELS_PREFERRED)
-            print("Beschikbaar:", list_models)
+            print("Preferred:", self.MODELS_PREFERRED)
+            print("Available:", list_models)
             
             if model in list_models:
                 
                 # Log the selected model for debugging purposes
-                logger.info(f"Geselecteerd model: {model}")
+                logger.info(f"Selected model: {model}")
                 return model
             
         # Return the first available model from the list
         selected_model = list_models[0] if list_models else "models/gemini-3.8-flash"
-        logger.info(f"Geselecteerd model: {selected_model}")
+        logger.info(f"Selected model: {selected_model}")
         
         # Log the final selected model for debugging purposes
-        logger.info(f"Definitief geselecteerd model: {selected_model}")
+        logger.info(f"Final selected model: {selected_model}")
         
         # Return the final selected model
         return selected_model

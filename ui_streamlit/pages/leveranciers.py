@@ -5,7 +5,7 @@ from models.invoice import Invoice
 from helper_file.auth_guard import require_login
 
 # Page to display suppliers and their total invoice amounts
-st.title("Leveranciers")
+st.title("Suppliers")
 
 # Initialize the database manager
 db_manager = DatabaseManager()  
@@ -20,21 +20,22 @@ if supplier_rows:
     
     # Create a DataFrame from the supplier rows for display and selection   
     supplier_df = pd.DataFrame(supplier_rows)
+    
     supplier_df.rename(
         columns={
-            "supplier": "Leverancier",
-            "total_inc_vat": "Totaal Bedrag"
+            "supplier": "Supplier",
+            "total_inc_vat": "Total Amount"
         }
     )
     st.dataframe(supplier_df, use_container_width=True, hide_index=True)
     
     # Display the supplier details section
-    st.subheader("Leverancier Details")
+    st.subheader("Supplier Details")
     
     # Allow the user to select a supplier to view details for
-    supplier = st.selectbox("Selecteer een leverancier", supplier_df["supplier"])
+    supplier = st.selectbox("Select a supplier", supplier_df["supplier"])
     
-    st.subheader(f"Facturen voor {supplier}")
+    st.subheader(f"Invoices for {supplier}")
     
     
     invoice_rows=db_manager.get_invoices_by_supplier(supplier, account_id)
@@ -46,9 +47,9 @@ if supplier_rows:
         st.dataframe(invoice_df, use_container_width=True, hide_index=True)
         
     else:
-        st.info("Geen facturen gevonden voor deze leverancier.")    
+        st.info("No invoices found for this supplier.")    
         
         
 else:
-    st.warning("Geen leveranciers gevonden.")
+    st.warning("No suppliers found.")
         

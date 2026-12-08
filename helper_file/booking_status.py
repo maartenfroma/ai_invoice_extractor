@@ -1,23 +1,23 @@
 # utils/status_helper.py
 
-STATUS_NEW = "NIEUW"
-STATUS_VALIDATED = "GOEDGEKEURD"
-STATUS_REJECTED = "AFGEKEURD"
-STATUS_BOOKED = "GEBOEKT"
-STATUS_PAID = "BETAALD"
+STATUS_NEW = "NEW"
+STATUS_VALIDATED = "VALIDATED"
+STATUS_REJECTED = "REJECTED"
+STATUS_BOOKED = "BOOKED"
+STATUS_PAID = "PAID"
 
 
 def get_status_label(status: str) -> str:
     """
-    Geeft een status weer met icoon.
+    Returns a status with an icon.
     """
 
     labels = {
-        STATUS_NEW: "🔵 NIEUW",
-        STATUS_VALIDATED: "🟢 GOEDGEKEURD",
-        STATUS_REJECTED: "🔴 AFGEKEURD",
-        STATUS_BOOKED: "🟠 GEBOEKT",
-        STATUS_PAID: "✅ BETAALD"
+        STATUS_NEW: "🔵 NEW",
+        STATUS_VALIDATED: "🟢 VALIDATED",
+        STATUS_REJECTED: "🔴 REJECTED",
+        STATUS_BOOKED: "🟠 BOOKED",
+        STATUS_PAID: "✅ PAID"
     }
 
     return labels.get(status, f"❓ {status}")
@@ -25,23 +25,23 @@ def get_status_label(status: str) -> str:
 
 def get_status_color(status: str) -> str:
     """
-    Geeft de kleur van een status terug.
+    Returns the color of a status.
     """
 
     colors = {
-        STATUS_NEW: "blauw",
-        STATUS_VALIDATED: "groen",
-        STATUS_REJECTED: "rood",
-        STATUS_BOOKED: "oranje",
-        STATUS_PAID: "donkergroen"
+        STATUS_NEW: "blue",
+        STATUS_VALIDATED: "green",
+        STATUS_REJECTED: "red",
+        STATUS_BOOKED: "orange",
+        STATUS_PAID: "darkgreen"
     }
 
-    return colors.get(status, "grijs")
+    return colors.get(status, "gray")
 
 
 def is_editable(status: str) -> bool:
     """
-    Bepaalt of een factuur nog aangepast mag worden.
+    Determines if an invoice can still be edited.
     """
 
     return status in [
@@ -52,7 +52,7 @@ def is_editable(status: str) -> bool:
 
 def can_be_booked(status: str) -> bool:
     """
-    Alleen gevalideerde facturen mogen geboekt worden.
+    Only validated invoices can be booked.
     """
 
     return status == STATUS_VALIDATED
@@ -60,7 +60,7 @@ def can_be_booked(status: str) -> bool:
 
 def can_be_paid(status: str) -> bool:
     """
-    Alleen geboekte facturen mogen betaald worden.
+    Only booked invoices can be paid.
     """
 
     return status == STATUS_BOOKED
@@ -68,7 +68,7 @@ def can_be_paid(status: str) -> bool:
 
 def get_next_status(status: str) -> str | None:
     """
-    Geeft de volgende status in de workflow.
+    Returns the next status in the workflow.
     """
 
     workflow = {
@@ -82,7 +82,7 @@ def get_next_status(status: str) -> str | None:
 
 def get_allowed_transitions(status: str) -> list[str]:
     """
-    Geeft alle toegestane vervolgstappen.
+    Returns all allowed transitions.
     """
 
     transitions = {

@@ -23,9 +23,9 @@ class PDFExtractor:
         # Ensure the PDF path is provided
         
         if not file:
-            raise PDFReadError("Geen PDF-bestand opgegeven voor teksteextractie")
+            raise PDFReadError("No PDF file provided for text extraction")
             
-        logger.info("Starten met tekstextractie uit PDF")
+        logger.info("Starting text extraction from PDF")
 
     
         # Open the PDF file using fitz
@@ -33,15 +33,15 @@ class PDFExtractor:
             
             with fitz.open(stream=file.read(), filetype="pdf") as doc:
                 
-                logger.info("PDF-bestand succesvol geopend met fitz")
-                logger.info(f"Aantal pagina's in PDF: {doc.page_count}")
+                logger.info("PDF file successfully opened with fitz")
+                logger.info(f"Number of pages in PDF: {doc.page_count}")
                 
                 # Check if the PDF has any pages
                 if doc.page_count == 0:
-                    raise EmptyPDFError("Het PDF-bestand is leeg")
+                    raise EmptyPDFError("The PDF file is empty")
             
                 # Log that the PDF file has been successfully opened and the number of pages has been retrieved
-                logger.info("PDF-bestand geopend en aantal pagina's succesvol opgehaald")
+                logger.info("PDF file opened and number of pages successfully retrieved")
             
                  # Initialize an empty string to store the extracted text
                 text = ""
@@ -62,9 +62,9 @@ class PDFExtractor:
                     "file_name": getattr(file, "name", "")
                 }
                     
-                logger.info(f"Metadata voor huidige pagina: {metadata}")   
+                logger.info(f"Metadata for current page: {metadata}")   
 
-                logger.info("Tekstextractie uit PDF voltooid")
+                logger.info("Text extraction from PDF completed")
                 
                 # Return the extracted text and its metadata 
                 # as a dictionary
@@ -74,8 +74,8 @@ class PDFExtractor:
            raise 
            
         except Exception as e:
-            logger.error(f"Niet gelukt om tekst uit PDF te extraheren: {e}")
-            raise PDFExtractionError(f"Niet gelukt om tekst uit PDF te extraheren: {e}")
+            logger.error(f"Failed to extract text from PDF: {e}")
+            raise PDFExtractionError(f"Failed to extract text from PDF: {e}")
         
    
    

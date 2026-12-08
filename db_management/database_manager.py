@@ -40,9 +40,9 @@ class DatabaseManager:
                                         user=DB_USER,
                                         password=DB_PASSWORD)
         except Exception as e:
-            logger.error(f"Niet gelukt om verbinding te maken met de database: {e}")
+            logger.error(f"Failed to connect to the database: {e}")
             
-            raise DatabaseConnectionException(f"Niet gelukt om verbinding te maken met de database: {e}") from e
+            raise DatabaseConnectionException(f"Failed to connect to the database: {e}") from e
       
     def create_invoice_table(self):
             
@@ -97,12 +97,14 @@ class DatabaseManager:
                 
                 
             except Exception as e:
+                logger.error(f"Error creating invoices table: {e}")
+                raise TableCreationException(f"Error creating invoices table: {e}") from e
                 
-                logger.error(f"Niet gelukt om de factuur tabel aan te maken: {e}")
+                logger.error(f"Error creating invoices table: {e}")
                 
                 # Rollback the transaction in case of an error
                 self.conn.rollback()
-                raise TableCreationException(f"Niet gelukt om de factuur tabel aan te maken: {e}") from e
+                raise TableCreationException(f"Error creating invoices table: {e}") from e
                 
      
      
@@ -145,11 +147,11 @@ class DatabaseManager:
             self.conn.commit()
             
         except Exception as e:
-            logger.error(f"Niet gelukt om de factuur in te voegen: {e}")
+            logger.error(f"Error inserting invoice: {e}")
             
             # Rollback the transaction in case of an error
             self.conn.rollback()
-            raise InsertException(f"Niet gelukt om de factuur in te voegen: {e}") from e
+            raise InsertException(f"Error inserting invoice: {e}") from e
         
     # Method to check if an invoice exists in the invoices table based on account_id, 
     # supplier, and invoice_number
@@ -174,8 +176,8 @@ class DatabaseManager:
             return result is not None
 
         except Exception as e:
-            logger.error(f"Niet gelukt om te controleren of de factuur bestaat: {e}")
-            raise RuntimeError(f"Niet gelukt om te controleren of de factuur bestaat: {e}") from e
+            logger.error(f"Error checking if invoice exists: {e}")
+            raise RuntimeError(f"Error checking if invoice exists: {e}") from e
         
         
     # Method to retrieve all invoices from the invoices table   
@@ -205,8 +207,8 @@ class DatabaseManager:
             return rows, headers
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de facturen op te halen: {e}")
-            raise RuntimeError(f"Niet gelukt om de facturen op te halen: {e}") from e
+            logger.error(f"Error retrieving invoices: {e}")
+            raise RuntimeError(f"Error retrieving invoices: {e}") from e
         
     
     def get_invoices_by_account(self, account_id: int):
@@ -227,8 +229,8 @@ class DatabaseManager:
             return rows
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de facturen op te halen voor account: {e}")
-            raise 
+            logger.error(f"Error retrieving invoices for account: {e}")
+            raise RuntimeError(f"Error retrieving invoices for account: {e}") from e
         
     def get_invoices_by_supplier(self, supplier: str, account_id: int):
         
@@ -248,8 +250,8 @@ class DatabaseManager:
             return rows
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de facturen op te halen voor leverancier: {e}")
-            raise RuntimeError(f"Niet gelukt om de facturen op te halen voor leverancier: {e}") from e
+            logger.error(f"Failed to retrieve invoices for supplier: {e}")
+            raise RuntimeError(f"Failed to retrieve invoices for supplier: {e}") from e
         
         
     def get_dashboard_stats(self, account_id: int):
@@ -279,8 +281,8 @@ class DatabaseManager:
                 }
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de dashboard statistieken op te halen: {e}")
-            raise RuntimeError(f"Niet gelukt om de dashboard statistieken op te halen: {e}") from e
+            logger.error(f"Failed to retrieve dashboard stats: {e}")
+            raise RuntimeError(f"Failed to retrieve dashboard stats: {e}") from e
         
     
     # Get the total invoice amount per supplier
@@ -304,8 +306,8 @@ class DatabaseManager:
             return rows
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de totalen per leverancier op te halen: {e}")
-            raise RuntimeError(f"Niet gelukt om de totalen per leverancier op te halen: {e}") from e    
+            logger.error(f"Failed to retrieve supplier totals: {e}")
+            raise RuntimeError(f"Failed to retrieve supplier totals: {e}") from e    
         
     
     def get_invoices_by_status(self, status: str, account_id: int):
@@ -326,8 +328,8 @@ class DatabaseManager:
             return rows
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de facturen op te halen op status: {e}")
-            raise RuntimeError(f"Niet gelukt om de facturen op te halen op status: {e}") from e
+            logger.error(f"Failed to retrieve invoices by status: {e}")
+            raise RuntimeError(f"Failed to retrieve invoices by status: {e}") from e
         
     def update_invoice_status(self, invoice_number: str, new_status: str, account_id: int):
         try:
@@ -342,8 +344,8 @@ class DatabaseManager:
                 self.conn.commit()
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de status van de factuur bij te werken: {e}")
-            raise RuntimeError(f"Niet gelukt om de status van de factuur bij te werken: {e}") from e
+            logger.error(f"Failed to update invoice status: {e}")
+            raise RuntimeError(f"Failed to update invoice status: {e}") from e
         
     
     def delete_invoices(self, invoice_id):
@@ -359,5 +361,5 @@ class DatabaseManager:
                 self.conn.commit()
 
         except Exception as e:
-            logger.error(f"Niet gelukt om de factuur te verwijderen: {e}")
-            raise DeleteException(f"Niet gelukt om de factuur te verwijderen: {e}") from e
+            logger.error(f"Failed to delete invoice: {e}")
+            raise DeleteException(f"Failed to delete invoice: {e}") from e

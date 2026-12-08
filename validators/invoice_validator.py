@@ -36,7 +36,7 @@ class InvoiceValidator:
         self.invoice = invoice
         
         if not self.invoice:
-            raise ValueError("Geen factuurgegevens verstrekt")
+            raise ValueError("No invoice data provided")
         
         
     
@@ -84,11 +84,11 @@ class InvoiceValidator:
     def _validate_supplier(self) -> tuple[bool, str]:
         
         if not self.invoice.supplier:
-            logger.error("Veld 'Leverancier' is leeg")
-            return False, "Leverancier is leeg"
+            logger.error("Supplier field is empty")
+            return False, "Supplier is empty"
         
         if not self.invoice.supplier.strip():
-            return False, "Leverancier is leeg"
+            return False, "Supplier is empty"
         
         return True, ""
     
@@ -97,12 +97,12 @@ class InvoiceValidator:
     def _validate_invoice_number(self) -> tuple[bool, str]:
         
         if not self.invoice.invoice_number:
-            logger.error("Veld 'Factuurnummer' is leeg")
-            return False, "Factuurnummer is leeg"
+            logger.error("Invoice number field is empty")
+            return False, "Invoice number is empty"
         
         if not re.match(r"^[A-Za-z0-9\-_\/]+$", self.invoice.invoice_number.strip()):
-            logger.error("Ongeldig factuurnummer formaat")
-            return False, "Ongeldig factuurnummer"
+            logger.error("Invalid invoice number format")
+            return False, "Invalid invoice number"
         return True, ""
 
     # Validate the invoice date field in the invoice
@@ -118,10 +118,10 @@ class InvoiceValidator:
                 datetime.strptime(self.invoice.invoice_date.strip(), fmt)
                 return True, ""
             except (ValueError, AttributeError):
-                logger.error("Ongeldig datumformaat")
+                logger.error("Invalid date format")
                 pass
             
-        return False, "Ongeldig datumformaat"
+        return False, "Invalid date format"
     
     # Validate the totals in the invoice
     # Returns True if the sum of total_ex_vat and vat_amount matches total_inc_vat within a small tolerance, False otherwise            
@@ -130,20 +130,20 @@ class InvoiceValidator:
         try:
             calculated_total = float(self.invoice.total_ex_vat) + float(self.invoice.vat_amount)
             if not abs(calculated_total - float(self.invoice.total_inc_vat)) <= 0.01:
-                logger.error("Totalen komen niet overeen")
-                return False, "Totalen komen niet overeen"
+                logger.error("Totals do not match")
+                return False, "Totals do not match"
             
             return True, ""
         
         
         except (ValueError, TypeError):
-            logger.error("Ongeldige totalen")
-            return False, "Ongeldige totalen"
+            logger.error("Invalid totals")
+            return False, "Invalid totals"
        
     def _validate_confidence(self) -> tuple[bool, str]:
         
         if self.invoice.confidence < 80.0:
-            return True, "Vertrouwen onder drempelwaarde"
+            return True, "Confidence below threshold"
         return True, ""
     
     
@@ -153,23 +153,23 @@ class InvoiceValidator:
     
         
         if self.invoice.total_inc_vat is None:
-            logger.error("Totaal inclusief BTW ontbreekt")
-            return False, "Totaal inclusief BTW ontbreekt"
+            logger.error("Total including VAT is missing")
+            return False, "Total including VAT is missing"
         
         if self.invoice.total_ex_vat is None:
-            logger.error("Totaal exclusief BTW ontbreekt")
-            return False, "Totaal exclusief BTW ontbreekt"  
+            logger.error("Total excluding VAT is missing")
+            return False, "Total excluding VAT is missing"  
         
         if self.invoice.vat_amount is None:
-            logger.error("BTW bedrag ontbreekt")
-            return False, "BTW bedrag ontbreekt"
+            logger.error("VAT amount is missing")
+            return False, "VAT amount is missing"
         
         calculated_vat = float(self.invoice.total_inc_vat) - float(self.invoice.total_ex_vat)
         
         if not abs(calculated_vat - float(self.invoice.vat_amount)) <= 0.01:
-            logger.error("BTW bedrag komt niet overeen")
-            return False, "BTW bedrag komt niet overeen"
-        logger.info("BTW bedrag is correct")
+            logger.error("VAT amount does not match")
+            return False, "VAT amount does not match"
+        logger.info("VAT amount is correct")
         return True, ""
         
     
@@ -185,13 +185,13 @@ class InvoiceValidator:
         if not rows:
             return True, ""
         
-        return False, "Dubbele factuur gevonden"
+        return False, "Duplicate invoice found"
     
     def _validate_category(self) -> tuple[bool, str]:
         
         # Returns True if the category field is non-empty, False otherwise
         if not bool(self.invoice.category.strip()):
-            return False, "Geen categorie opgegeven"
+            return False, "No category provided"
         
         return True, ""
     
@@ -199,7 +199,7 @@ class InvoiceValidator:
         try:
             query="""
             SELECT * FROM invoices
-            WHERE booking_status = 'GOEDGEKEURD' 
+            WHERE booking_status = 'VALIDATED' 
             ORDER BY invoice_date DESC
             """
             with self.db_manager.conn.cursor() as cursor:
@@ -210,10 +210,10 @@ class InvoiceValidator:
             
         except Exception as e:
             logger.error(
-                f"Niet gelukt om gevalideerde facturen op te halen: {e}"
+                f"Failed to retrieve validated invoices: {e}"
             )
 
             raise RuntimeError(
-                f"Niet gelukt om gevalideerde facturen op te halen: {e}"
+                f"Failed to retrieve validated invoices: {e}"
                     ) from e
         

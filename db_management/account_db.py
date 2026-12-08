@@ -51,7 +51,7 @@ class AccountDB:
             self.conn.commit()
       
         except Exception as e:
-            print(f"Fout bij het aanmaken van de accounts-tabel: {e}")
+            print(f"Error creating accounts table: {e}")
             
         finally:
             cursor.close()
@@ -81,7 +81,7 @@ class AccountDB:
 
         except Exception as e:
             print(
-                f"Fout bij het aanmaken van de password_reset_tokens tabel: {e}"
+                f"Error creating password_reset_tokens table: {e}"
             )
 
         finally:
@@ -94,6 +94,9 @@ class AccountDB:
         try:
             cursor = self.conn.cursor()
             
+            print(f"Saving account: {account.email}")
+            
+            
             # Implement the logic to save the account to the database
             cursor.execute("""
                 INSERT INTO accounts (email, name, password_hash, company_name, created_at, is_active, updated_at, credit_balance)
@@ -105,8 +108,8 @@ class AccountDB:
             # Fetch the returned ID and set it to the account object
             account.id = cursor.fetchone()[0]
                         
-            print(f"Account ID toegewezen: {account.id}")
-            print(f"Account succesvol opgeslagen: {account}")
+            print(f"Account ID: {account.id}")
+            print(f"Account successfully saved: {account}")
             
             # Commit the transaction to save the account in the database
             self.conn.commit()
@@ -133,7 +136,7 @@ class AccountDB:
         except Exception as e:
             
             self.conn.rollback()  # Rollback the transaction in case of an error
-            print(f"Fout bij het verwijderen van account: {e}")
+            print(f"Error deleting account: {e}")
             raise
         
         finally:
@@ -141,7 +144,7 @@ class AccountDB:
             
     
     
-    # Get an account objectfrom the database by email
+    # Get an account object from the database by email
     def get_by_email(self, email):
         
         # Implement the logic to get the account by email from the database
@@ -254,7 +257,7 @@ class AccountDB:
             self.conn.commit()
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
-            logging.error(f"Fout bij het opslaan van password reset token: {e}")
+            logging.error(f"Error saving password reset token: {e}")
             raise
         finally:
             cursor.close()  
@@ -286,7 +289,7 @@ class AccountDB:
         
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
-            logging.error(f"Fout bij het ophalen van password reset token: {e}")
+            logging.error(f"Error retrieving password reset token: {e}")
             raise
             
         
@@ -311,7 +314,7 @@ class AccountDB:
             
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
-            logging.error(f"Fout bij het markeren van password reset token als gebruikt: {e}")
+            logging.error(f"Error marking password reset token as used: {e}")
             raise
         finally:
             cursor.close()  
@@ -333,7 +336,7 @@ class AccountDB:
             
         except Exception as e:
             self.conn.rollback()  # Rollback the transaction in case of an error
-            logging.error(f"Fout bij het verwijderen van verlopen password reset tokens: {e}")
+            logging.error(f"Error deleting expired password reset tokens: {e}")
             
             raise
 
@@ -347,7 +350,7 @@ class AccountDB:
             self.conn.close()
             
         except Exception as e:
-            print(f"Fout bij het sluiten van de verbinding: {e}")
+            print(f"Error closing the connection: {e}")
     
    
     

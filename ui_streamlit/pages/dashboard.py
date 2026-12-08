@@ -17,7 +17,7 @@ try:
     db_manager.create_invoice_table()
     
 except Exception as e:
-    st.error(f"Kon geen factuurtabel aanmaken: {e}")
+    st.error(f"Could not create invoice table: {e}")
 
 # Set up the dashboard page title and layout
 st.title("📊 Dashboard")
@@ -30,11 +30,11 @@ if stats:
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        st.metric("Facturen", stats.get("invoice_count", 0))
+        st.metric("Invoices", stats.get("invoice_count", 0))
         
     with col2:
         st.metric(
-            "Totaalbedrag",
+            "Total Amount",
             f"€ {stats.get('total_inc_vat', 0):,.2f}"
                 .replace(",", "X")
                 .replace(".", ",")
@@ -42,11 +42,11 @@ if stats:
         )
         
     with col3:
-        st.metric("Leveranciers", stats.get("supplier_count", 0))
+        st.metric("Suppliers", stats.get("supplier_count", 0))
         
     with col4:
         st.metric(
-            "BTW Totaal",
+            "Total VAT",
             f"€ {stats.get('vat_total', 0):,.2f}"
                 .replace(",", "X")
                 .replace(".", ",")
@@ -54,7 +54,7 @@ if stats:
         )
         
         
-    st.subheader("📄 Recente facturen")
+    st.subheader("📄 Recent invoices")
     
     # Fetch all invoices from the database returns rows as a list of dictionaries
     rows= db_manager.get_invoices_by_account(account_id=account_id)
@@ -64,7 +64,7 @@ if stats:
         st.dataframe(df_invoices, use_container_width=True, hide_index=True)
     
     else:
-        st.info("Geen recente facturen gevonden.")
+        st.info("No recent invoices found.")
         
    
         

@@ -49,7 +49,7 @@ class CurrencyConverter:
 
             if "rates" not in data:
                 raise ValueError(
-                    "Geen wisselkoersen ontvangen van API"
+                    "No exchange rates received from API"
                 )
 
             rates = data["rates"]
@@ -62,17 +62,17 @@ class CurrencyConverter:
             return rates
 
         except requests.Timeout:
-            logger.error("Timeout bij ophalen wisselkoersen")
+            logger.error("Timeout while fetching exchange rates")
             raise RuntimeError(
-                "Timeout bij ophalen wisselkoersen"
+                "Timeout while fetching exchange rates"
             )
 
         except requests.RequestException as e:
             logger.error(
-                f"API fout bij ophalen wisselkoersen: {e}"
+                f"API error while fetching exchange rates: {e}"
             )
             raise RuntimeError(
-                f"API fout: {e}"
+                f"API error: {e}"
             )
 
     # Method to convert an amount from one currency to another using the exchange rates
@@ -86,12 +86,12 @@ class CurrencyConverter:
 
         if amount is None:
             raise ValueError(
-                "Bedrag mag niet leeg zijn"
+                "Amount cannot be empty"
             )
 
         if amount < 0:
             raise ValueError(
-                "Bedrag mag niet negatief zijn"
+                "Amount cannot be negative"
             )
 
         from_currency = from_currency.upper()
@@ -104,7 +104,7 @@ class CurrencyConverter:
 
         if to_currency not in rates:
             raise ValueError(
-                f"Valuta '{to_currency}' wordt niet ondersteund"
+                f"Currency '{to_currency}' is not supported"
             )
 
         rate = rates[to_currency]
@@ -135,7 +135,7 @@ class CurrencyConverter:
 
         if to_currency not in rates:
             raise ValueError(
-                f"Valuta '{to_currency}' wordt niet ondersteund"
+                f"Currency '{to_currency}' is not supported"
             )
 
         return round(rates[to_currency], 6)

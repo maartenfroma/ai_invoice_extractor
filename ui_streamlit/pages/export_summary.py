@@ -13,16 +13,16 @@ db_manager = DatabaseManager()
 account = require_login()
 account_id = account.id
 
-st.title("Export Facturen")
+st.title("Export invoices")
 
-st.info("Deze pagina toont een overzicht van de te exporteren facturen.")
+st.info("This page shows an overview of the invoices to be exported.")
 
-validated_invoices = db_manager.get_invoices_by_status("GOEDGEKEURD", account_id) 
+validated_invoices = db_manager.get_invoices_by_status("VALIDATED", account_id) 
 
 if validated_invoices:
     df=pd.DataFrame(validated_invoices)
     
-    st.metric("Aantal gevalideerde facturen", len(df))
+    st.metric("Number of validated invoices", len(df))
     
     st.dataframe(df,use_container_width=True, hide_index=True)
 

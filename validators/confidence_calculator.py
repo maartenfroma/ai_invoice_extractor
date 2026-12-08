@@ -38,36 +38,36 @@ class ConfidenceCalculator:
         confidence = 100
 
         if not self.invoice:
-            logger.error("Geen factuurgegevens verstrekt")
+            logger.error("No invoice data provided")
             return 0
 
         if not self.invoice.supplier:
            confidence-=10
-           logger.debug("Leverancier veld ontbreekt, vertrouwen met 10 verlaagd")
+           logger.debug("Supplier field is missing, confidence reduced by 10")
            
         if not self.invoice.invoice_number:
             confidence -= 10
-            logger.debug("Factuurnummer veld ontbreekt, vertrouwen met 10 verlaagd")
+            logger.debug("Invoice number field is missing, confidence reduced by 10")
 
         if not self.invoice.invoice_date:
             confidence -= 10
-            logger.debug("Factuurdatum veld ontbreekt, vertrouwen met 10 verlaagd")
+            logger.debug("Invoice date field is missing, confidence reduced by 10")
 
         if not self.invoice.total_ex_vat or self.invoice.total_ex_vat < 0:
             confidence -= 10
-            logger.debug("Totaal exclusief BTW veld ontbreekt of is negatief, vertrouwen met 10 verlaagd")
+            logger.debug("Total excl. VAT field is missing or negative, confidence reduced by 10")
 
         if self.invoice.vat_amount is None or self.invoice.vat_amount < 0:
             confidence -= 10
-            logger.debug("BTW bedrag veld ontbreekt of is negatief, vertrouwen met 10 verlaagd")
+            logger.debug("VAT amount field is missing or negative, confidence reduced by 10")
 
         if not self.invoice.total_inc_vat or self.invoice.total_inc_vat < 0:
             confidence -= 10
-            logger.debug("Totaal inclusief BTW veld ontbreekt of is negatief, vertrouwen met 10 verlaagd")
+            logger.debug("Total incl. VAT field is missing or negative, confidence reduced by 10")
 
         if not self.is_valid:
             confidence -= 25
-            logger.debug("Factuur is niet geldig, vertrouwen met 25 verlaagd")
+            logger.debug("Invoice is not valid, confidence reduced by 25")
 
         # Return the final confidence score, 
         # ensuring it is not negative

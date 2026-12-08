@@ -7,7 +7,7 @@ import time
 # Initialize the database connection for account management
 db = AccountDB()
 
-st.title("🔑 Nieuw wachtwoord instellen")
+st.title("🔑 Reset Password")
 
 try:
 
@@ -15,85 +15,85 @@ try:
     reset_token=st.query_params.get("reset_token")
     
     if not reset_token:
-        st.error("Ongeldige of ontbrekende reset token.")
+        st.error("Invalid or missing reset token.")
         
         st.stop()
         
 except Exception as e:
-    st.error(f"Fout bij ophalen reset token: {e}")
+    st.error(f"Error retrieving reset token: {e}")
     st.stop()   
     
-# Vraag de gebruiker om het nieuwe wachtwoord in te voeren
-new_password = st.text_input("Nieuw wachtwoord", type="password")
+# Ask the user to enter the new password
+new_password = st.text_input("New password", type="password")
 
-# Vraag de gebruiker om het nieuwe wachtwoord te bevestigen
-confirm_password = st.text_input("Bevestig nieuw wachtwoord", type="password")  
+# Ask the user to confirm the new password
+confirm_password = st.text_input("Confirm new password", type="password")  
 
-# Verwerk het opslaan van het nieuwe wachtwoord bij het klikken op de knop
+# Handle saving the new password when the button is clicked
 try:
-    if st.button("Opslaan"):
+    if st.button("Save"):
         
-        # Controleer of het nieuwe wachtwoord is ingevuld
+        # Check if the new password is entered
         if not new_password:
-            st.error("Vul een nieuw wachtwoord in.")
+            st.error("Enter a new password.")
             st.stop()
         
-        # Controleer of het bevestigingswachtwoord is ingevuld
+        # Check if the confirmation password is entered
         if not confirm_password:
-            st.error("Bevestig het nieuwe wachtwoord.")
+            st.error("Confirm the new password.")
             st.stop()   
 
-        # Haal de tokengegevens op uit de database
+        # Retrieve the token data from the database
         token_data = db.get_password_reset_token(reset_token)
         
         if not token_data:
-            st.error("Ongeldige of verlopen reset token.")
+            st.error("Invalid or expired reset token.")
             st.stop()
         
-        # Haal de account_id, vervaldatum en gebruiksstatus uit de tokengegevens
+        # Extract the account_id, expiration date, and usage status from the token data
         account_id = token_data["account_id"]
         expires_at = token_data["expires_at"]
         used=token_data["used"]
         
-        # Controleer of de resetlink al is gebruikt
+        # Check if the reset link has already been used
         if used:
-            st.error("Deze resetlink is al gebruikt.")
+            st.error("This reset link has already been used.")
             st.stop()
 
-        # Controleer of de resetlink is verlopen
+        # Check if the reset link has expired
         if datetime.now() > expires_at:
-            st.error("Deze resetlink is verlopen.")
+            st.error("This reset link has expired.")
             st.stop()
 
-        # Controleer of de nieuwe wachtwoorden overeenkomen
+        # Check if the new passwords match
         if new_password != confirm_password:
-            st.error("Wachtwoorden komen niet overeen.")
+            st.error("Passwords do not match.")
             st.stop()
 
-        # Controleer of het nieuwe wachtwoord voldoet aan de minimale lengte-eis
+        # Check if the new password meets the minimum length requirement
         if len(new_password) < 8:
             st.error(
-                "Wachtwoord moet minimaal 8 tekens bevatten."
+                "Password must be at least 8 characters long."
             )
             st.stop()
 
-        # Hash het nieuwe wachtwoord voordat het wordt opgeslagen
+        # Hash the new password before saving it
         password_hash = hash_password(new_password)
 
-        # Werk het wachtwoord bij in de database    
+        # Update the password in the database    
         db.update_password(
             account_id,
             password_hash
         )
 
-        # Markeer de reset token als gebruikt
+        # Mark the reset token as used
         db.mark_password_reset_token_as_used(reset_token)
 
       
         
       
         st.info(
-            "Gebruik het menu links om naar Login te gaan."
+            "Use the menu on the left to go to Login."
         )
 
 
@@ -103,7 +103,7 @@ try:
         
         
 except Exception as e:
-    st.error(f"Fout bij wijzigen wachtwoord: {e}")
+    st.error(f"Error changing password: {e}")
         
 finally:
     if db:

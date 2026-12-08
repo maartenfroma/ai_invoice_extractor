@@ -26,9 +26,9 @@ def get_exporter(exporter_type: str, df: pd.DataFrame):
         exporter_class=exporters.get(exporter_type.lower())
         
         if exporter_class is None:
-            raise ValueError(f"Onbekende exporteur type: {exporter_type}")
+            raise ValueError(f"Unknown exporter type: {exporter_type}")
     else:
-        raise ValueError(f"Onbekende exporteur type: {exporter_type}")
+        raise ValueError(f"Unknown exporter type: {exporter_type}")
         
     #  Return an instance of the exporter class initialized with the DataFrame.
     

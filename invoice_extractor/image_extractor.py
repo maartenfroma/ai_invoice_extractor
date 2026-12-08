@@ -35,8 +35,8 @@ class ImageExtractor:
             # For the file extensions suchs as .jpg, .png, .jpeg, etc., 
             # EasyOCR can handle them directly
             
-            logger.info(f"Tekst extraheren uit afbeelding: {getattr(file, 'name', '')}")
-            logger.info(f"Gebruik van ondersteunde talen: {self.supported_languages}")
+            logger.info(f"Extracting text from image: {getattr(file, 'name', '')}")
+            logger.info(f"Using supported languages: {self.supported_languages}")
             
             preprocessor = ImagePreprocessor(image)
             image_array = preprocessor.preprocess()
@@ -47,14 +47,14 @@ class ImageExtractor:
             
         except Exception as e:
             
-            raise ImageExtractionError(f"Fout bij het extraheren van tekst uit afbeelding: {str(e)}")
+            raise ImageExtractionError(f"Error extracting text from image: {str(e)}")
             
             
-        logger.info(f"Text extractie resultaat: {result}")
+        logger.info(f"Text extraction result: {result}")
         
         text = " ".join([item[1] for item in result])
         
-        logger.info(f"Gevonden tekst: {text}")
+        logger.info(f"Found text: {text}")
         
         metadata = {"source": "image",
                     "file_name": getattr(file, "name", ""),
