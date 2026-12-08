@@ -10,10 +10,12 @@ from validators.invoice_validator import InvoiceValidator
 from validators.confidence_calculator import ConfidenceCalculator
 from helper_file.booking_status import get_status_label
 from helper_file.auth_guard import require_login
-
+import time
 from google import genai
 import os
 from dotenv import load_dotenv
+
+
 
 
 
@@ -37,9 +39,16 @@ st.info("Upload hier uw facturen.")
 
 uploaded_files=st.file_uploader("Upload facturen", type=["pdf", "jpg", "png", "jpeg"], accept_multiple_files=True)
 
+
+
 if uploaded_files:
     
-    for uploaded_file in uploaded_files:
+    total_files = len(uploaded_files)
+    progress_bar = st.progress(0)
+    status_text = st.empty()
+    start_time = time.time()
+    
+    for idx, uploaded_file in enumerate(uploaded_files):
         with st.expander(f"Uploaded file: {uploaded_file.name}"):
             
             # Extract invoice data from the uploaded PDF file
@@ -71,6 +80,8 @@ if uploaded_files:
                 
                 
                 st.text(invoice_data)
+                
+               
             
             except ImageExtractionError as e:
                 st.error(f"Error extracting image: {str(e)}")
@@ -94,26 +105,17 @@ if uploaded_files:
             invoice_parser = InvoiceParser(genai_client)
             parsed_invoice = invoice_parser.parse_invoice(invoice_data)
             
-            st.write("=== DEBUG PARSED INVOICE ===")
-
-            st.write("supplier:", parsed_invoice.supplier)
-            st.write("invoice_number:", parsed_invoice.invoice_number)
-            st.write("invoice_date:", parsed_invoice.invoice_date)
-            st.write("total_ex_vat:", parsed_invoice.total_ex_vat)
-            st.write("vat_amount:", parsed_invoice.vat_amount)
-            st.write("total_inc_vat:", parsed_invoice.total_inc_vat)
+        
             
              # Assign the current logged-in account's ID to the parsed invoice object
             parsed_invoice.account_id = current_account.id
             
             # Validate the parsed invoice data
-            validator=InvoiceValidator(parsed_invoice)
+            validator=InvoiceValidator(parsed_invoice, db_manager)
             
             # Returns a tuple indicating whether the invoice is valid and any validation error messages
             is_valid, validation_error= validator.validate()
             
-            st.write("Validation error:", validation_error)
-            st.write("Is valid:", is_valid) 
             
             if is_valid:
                 
@@ -129,14 +131,14 @@ if uploaded_files:
             
             # Calculate and display the confidence score for the parsed invoice
             confidence_obj = ConfidenceCalculator(parsed_invoice, is_valid)
+            
+            # Calculate the confidence score for the parsed invoice based on its validity and other factors
             confidence_score = confidence_obj.calculate_confidence()
             
             # Assign the calculated confidence score to the parsed invoice object
             parsed_invoice.confidence = confidence_score
             
             # Check if an account is logged in before proceeding with invoice processing
-           
-            
            
             
             try:
@@ -146,8 +148,32 @@ if uploaded_files:
             except Exception as e:
                 st.error(f"Factuur laden mislukt: {e}")
             
-            st.write(f"Confidence score: {confidence_score}")
+        
             
-            st.success("Alle facturen zijn geladen.")
+             # Calculate and display the remaining time for processing all files
+            elapsed_time = time.time() - start_time
+            avg_time = elapsed_time / (idx + 1)
+            remaining_time = avg_time * (total_files - (idx + 1))
+            
+            minutes_remaining = int(remaining_time // 60)
+            
+            # Update the status text to indicate the current file being processed
+            status_text.text(
+                f"Bestand {idx + 1}/{total_files} "
+                f"| resterend ongeveer {minutes_remaining} min"
+            )
+            
+            st.text(f"Elapsed time: {elapsed_time:.2f} seconds")
+            
+            # Update the progress bar to reflect the current file being processed
+            progress_bar.progress((idx + 1) / total_files)
+     
+    # Finalize the progress bar and status text after processing all files  
+    progress_bar.progress(1.0)  
+    
+    # Display the final status message indicating all invoices have been processed  
+    status_text.text(f"✅ {total_files} facturen verwerkt")
+    
+    st.success("Alle facturen zijn geladen.")
           
-            st.write("---")
+         

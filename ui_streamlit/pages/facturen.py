@@ -23,7 +23,24 @@ headers = list(rows[0].keys()) if rows else []
 
 if rows:
     df = pd.DataFrame(rows, columns=headers)
-    st.dataframe(df,use_container_width=True,hide_index=True)
+    df.insert(0, "select", False)
+    
+    edited_df=st.data_editor(df,use_container_width=True,hide_index=True)
+    
+    selected_ids = edited_df.loc[edited_df["select"] == True, "id"].to_list()
+    
+    if selected_ids:
+        
+        st.warning(f"Geselecteerde factuur IDs: {selected_ids}")
+        
+        if st.button("🗑 Verwijder geselecteerde facturen"):
+            
+            db.delete_invoices(selected_ids)
+            
+            st.success("Geselecteerde facturen zijn verwijderd.")
+            
+            st.rerun()
+    
 else:
     st.write("Geen facturen gevonden.") 
 

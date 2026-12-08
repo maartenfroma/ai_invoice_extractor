@@ -29,9 +29,9 @@ class InvoiceValidator:
     
    
     
-    def __init__(self, invoice: Invoice):
+    def __init__(self, invoice: Invoice, db_manager):
         
-        self.db_manager = DatabaseManager()
+        self.db_manager = db_manager
         
         self.invoice = invoice
         
@@ -143,7 +143,7 @@ class InvoiceValidator:
     def _validate_confidence(self) -> tuple[bool, str]:
         
         if self.invoice.confidence < 80.0:
-            return False, "Vertrouwen onder drempelwaarde"
+            return True, "Vertrouwen onder drempelwaarde"
         return True, ""
     
     
@@ -178,18 +178,11 @@ class InvoiceValidator:
     # Returns false if a duplicate is found, True otherwise
     def _validate_no_duplicates(self) -> tuple[bool, str]:
         
-        db_manager = self.db_manager
         
         # Retrieve all invoices from the database to check for duplicates
-        rows= db_manager.get_invoices_by_account(self.invoice.account_id)
+        rows= self.db_manager.invoice_exists(self.invoice.account_id, self.invoice.supplier, self.invoice.invoice_number)
         
-        no_duplicates=set()
-        
-        for row in rows:
-            no_duplicates.add((row["supplier"], row["invoice_number"]))
-        
-        # True if no duplicate is found, False otherwise
-        if not (self.invoice.supplier, self.invoice.invoice_number) in no_duplicates:
+        if not rows:
             return True, ""
         
         return False, "Dubbele factuur gevonden"

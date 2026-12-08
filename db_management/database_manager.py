@@ -145,8 +145,34 @@ class DatabaseManager:
             # Rollback the transaction in case of an error
             self.conn.rollback()
             raise InsertException(f"Niet gelukt om de factuur in te voegen: {e}") from e
-           
-    
+        
+    # Method to check if an invoice exists in the invoices table based on account_id, 
+    # supplier, and invoice_number
+    # Returns True if the invoice exists, False otherwise
+    def invoice_exists(self,  account_id: int, supplier: str, invoice_number: str) -> bool:
+        try:
+            query = """
+                SELECT 1
+                FROM invoices
+                WHERE account_id = %s
+                AND supplier = %s
+                AND invoice_number = %s
+                LIMIT 1
+            """
+
+            with self.conn.cursor() as cursor:
+                cursor.execute(query, (account_id, supplier, invoice_number))
+                
+                
+                result = cursor.fetchone()
+
+            return result is not None
+
+        except Exception as e:
+            logger.error(f"Niet gelukt om te controleren of de factuur bestaat: {e}")
+            raise RuntimeError(f"Niet gelukt om te controleren of de factuur bestaat: {e}") from e
+        
+        
     # Method to retrieve all invoices from the invoices table   
     def get_all_invoices(self):
         
@@ -313,3 +339,20 @@ class DatabaseManager:
         except Exception as e:
             logger.error(f"Niet gelukt om de status van de factuur bij te werken: {e}")
             raise RuntimeError(f"Niet gelukt om de status van de factuur bij te werken: {e}") from e
+        
+    
+    def delete_invoices(self, invoice_id):
+        try:
+            query = """
+            DELETE FROM invoices
+            WHERE id = ANY(%s)
+            """
+
+            with self.conn.cursor() as cursor:
+                cursor.execute(query, (invoice_id,)) if isinstance(invoice_id, list) else cursor.execute(query, ([invoice_id],))
+
+                self.conn.commit()
+
+        except Exception as e:
+            logger.error(f"Niet gelukt om de factuur te verwijderen: {e}")
+            raise DeleteException(f"Niet gelukt om de factuur te verwijderen: {e}") from e
