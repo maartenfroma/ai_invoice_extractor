@@ -90,6 +90,7 @@ try:
             "✅ Wachtwoord succesvol gewijzigd. "
                   "Ga naar de loginpagina om in te loggen.")
         
+        time.sleep(2)
         
         
         st.rerun()
