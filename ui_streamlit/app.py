@@ -70,11 +70,17 @@ reset_pw_page = st.Page("pages/reset_pw.py", title="Reset Password", icon="🔑"
 # Get the reset token from the query parameters if available
 reset_token = st.query_params.get("reset_token")
 
+password_reset_success = st.session_state.pop(
+    "password_reset_success",
+    False
+)
+
 # Check the user's login status and determine which page to display
 logged_in=st.session_state.get("logged_in", False)
 
 # Determine which page to display based on the reset token and login status
-if reset_token:
+if reset_token and not password_reset_success:
+    
     st.session_state["reset_token"] = reset_token   
     page=st.navigation([reset_pw_page])
 

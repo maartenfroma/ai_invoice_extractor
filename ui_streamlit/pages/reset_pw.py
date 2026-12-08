@@ -10,10 +10,15 @@ db = AccountDB()
 st.title("🔑 Nieuw wachtwoord instellen")
 
 try:
+
+
     reset_token=st.query_params.get("reset_token")
+    
     if not reset_token:
         st.error("Ongeldige of ontbrekende reset token.")
+        
         st.stop()
+        
 except Exception as e:
     st.error(f"Fout bij ophalen reset token: {e}")
     st.stop()   
@@ -84,13 +89,17 @@ try:
         # Markeer de reset token als gebruikt
         db.mark_password_reset_token_as_used(reset_token)
 
-        st.query_params.clear()
+      
         
         st.success(
             "✅ Wachtwoord succesvol gewijzigd. "
                   "Ga naar de loginpagina om in te loggen.")
         
+        st.session_state["password_reset_success"] = True
+        
         time.sleep(2)
+        
+        st.query_params.clear()
         
         
         st.rerun()
