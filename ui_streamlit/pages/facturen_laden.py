@@ -155,12 +155,16 @@ if uploaded_files:
             avg_time = elapsed_time / (idx + 1)
             remaining_time = avg_time * (total_files - (idx + 1))
             
-            minutes_remaining = int(remaining_time // 60)
-            
-            # Update the status text to indicate the current file being processed
+            if remaining_time < 60:
+                eta = f"{remaining_time:.0f} sec"
+            else:
+                minutes = int(remaining_time // 60)
+                seconds = int(remaining_time % 60)
+                eta = f"{minutes} min {seconds} sec"
+
             status_text.text(
                 f"Bestand {idx + 1}/{total_files} "
-                f"| resterend ongeveer {minutes_remaining} min"
+                f"| resterend ongeveer {eta}"
             )
             
             st.text(f"Elapsed time: {elapsed_time:.2f} seconds")

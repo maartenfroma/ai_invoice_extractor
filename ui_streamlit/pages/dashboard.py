@@ -33,13 +33,25 @@ if stats:
         st.metric("Facturen", stats.get("invoice_count", 0))
         
     with col2:
-        st.metric("Totaalbedrag", stats.get("total_inc_vat", 0))
+        st.metric(
+            "Totaalbedrag",
+            f"€ {stats.get('total_inc_vat', 0):,.2f}"
+                .replace(",", "X")
+                .replace(".", ",")
+                .replace("X", ".")
+        )
         
     with col3:
         st.metric("Leveranciers", stats.get("supplier_count", 0))
         
     with col4:
-        st.metric("BTW Totaal", stats.get("vat_total", 0))
+        st.metric(
+            "BTW Totaal",
+            f"€ {stats.get('vat_total', 0):,.2f}"
+                .replace(",", "X")
+                .replace(".", ",")
+                .replace("X", ".")
+        )
         
         
     st.subheader("📄 Recente facturen")
