@@ -95,14 +95,8 @@ try:
             "✅ Wachtwoord succesvol gewijzigd. "
                   "Ga naar de loginpagina om in te loggen.")
         
-        st.session_state["password_reset_success"] = True
+        st.stop()
         
-        time.sleep(2)
-        
-        st.query_params.clear()
-        
-        
-        st.rerun()
             
         
         
