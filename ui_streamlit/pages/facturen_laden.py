@@ -10,6 +10,7 @@ from validators.invoice_validator import InvoiceValidator
 from validators.confidence_calculator import ConfidenceCalculator
 from helper_file.booking_status import get_status_label
 from helper_file.auth_guard import require_login
+from helper_file.currency_converter import CurrencyConverter
 import time
 from google import genai
 import os
@@ -26,6 +27,9 @@ current_account = require_login()
 
 # Initialize the database manager 
 db_manager = DatabaseManager()
+
+# Initialize the currency converter
+currency_converter=CurrencyConverter()
 
 # Create the invoice table in the database if it doesn't exist yet  
 db_manager.create_invoice_table()
@@ -105,6 +109,51 @@ if uploaded_files:
             invoice_parser = InvoiceParser(genai_client)
             parsed_invoice = invoice_parser.parse_invoice(invoice_data)
             
+            
+            
+            try:
+                
+                rate = currency_converter.get_rate(
+                    parsed_invoice.currency,
+                    "EUR"
+                )
+
+                parsed_invoice.exchange_rate = rate
+
+                # Convert the total including VAT to EUR using the exchange rate
+                parsed_invoice.total_inc_vat_eur = currency_converter.convert(
+                    parsed_invoice.total_inc_vat,
+                    parsed_invoice.currency,
+                    "EUR"
+                )
+                
+                # Convert the VAT amount to EUR using the exchange rate
+                parsed_invoice.vat_amount_eur = (
+                currency_converter.convert(
+                    parsed_invoice.vat_amount,
+                    parsed_invoice.currency,
+                    "EUR"
+                )
+            )
+
+            except Exception as e:
+
+                st.warning(
+                    f"Valuta conversie mislukt: {e}"
+                )
+
+                parsed_invoice.exchange_rate = 1.0
+
+                parsed_invoice.total_inc_vat_eur = (
+                    parsed_invoice.total_inc_vat
+                )
+                
+                
+                parsed_invoice.vat_amount_eur = (
+                    parsed_invoice.vat_amount
+                )
+                            
+            
         
             
              # Assign the current logged-in account's ID to the parsed invoice object
@@ -140,7 +189,7 @@ if uploaded_files:
             
             # Check if an account is logged in before proceeding with invoice processing
            
-            
+           
             try:
                 db_manager.insert_invoice(parsed_invoice)
                 st.write(f"factuur geladen: {uploaded_file.name}")

@@ -64,12 +64,15 @@ class DatabaseManager:
                         due_date DATE,
                         
                         currency VARCHAR(10) DEFAULT 'EUR',
+                        exchange_rate NUMERIC(12,6) DEFAULT 1.0,
+                        
                         
                         total_ex_vat NUMERIC(12,2),
                         vat_amount NUMERIC(12,2),
-                        total_inc_vat NUMERIC(12,2),
+                        vat_amount_eur NUMERIC(12,2),
                         
-                        vat_code TEXT,
+                        total_inc_vat NUMERIC(12,2),
+                        total_inc_vat_eur NUMERIC(12,2),
                         
                         category TEXT,
                         ledger_account TEXT,
@@ -109,8 +112,8 @@ class DatabaseManager:
             
             query = """
                 INSERT INTO invoices (account_id, supplier, supplier_vat_number, supplier_chamber_of_commerce, invoice_number, 
-                invoice_date, due_date, currency, total_ex_vat, vat_amount, total_inc_vat, vat_code, category, ledger_account, booking_status, source_file, confidence)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                invoice_date, due_date, currency, exchange_rate, total_ex_vat, vat_amount, vat_amount_eur, total_inc_vat, total_inc_vat_eur, category, ledger_account, booking_status, source_file, confidence)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """
             with self.conn.cursor() as cursor:
                 
@@ -125,10 +128,12 @@ class DatabaseManager:
                     invoice.invoice_date,
                     invoice.due_date,
                     invoice.currency,
+                    invoice.exchange_rate,
                     invoice.total_ex_vat,
                     invoice.vat_amount,
+                    invoice.vat_amount_eur,
                     invoice.total_inc_vat,
-                    invoice.vat_code,
+                    invoice.total_inc_vat_eur,
                     invoice.category,
                     invoice.ledger_account,
                     invoice.booking_status,
@@ -252,9 +257,9 @@ class DatabaseManager:
             query = """
                 SELECT
                     COUNT(*) AS invoice_count,
-                    COALESCE(SUM(total_inc_vat), 0) AS total_inc_vat,
+                    COALESCE(SUM(total_inc_vat_eur), 0) AS total_inc_vat,
                     COUNT(DISTINCT supplier) AS supplier_count,
-                    COALESCE(SUM(vat_amount), 0) AS vat_total
+                    COALESCE(SUM(vat_amount_eur), 0) AS vat_total
                     
                 FROM invoices
                 WHERE account_id = %s
@@ -284,7 +289,7 @@ class DatabaseManager:
             query = """
                 SELECT
                     supplier,
-                    COALESCE(SUM(total_inc_vat), 0) AS total_inc_vat
+                    COALESCE(SUM(total_inc_vat_eur), 0) AS total_inc_vat
                 FROM invoices
                 WHERE account_id = %s
               GROUP BY supplier
