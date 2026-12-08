@@ -84,14 +84,15 @@ try:
         # Markeer de reset token als gebruikt
         db.mark_password_reset_token_as_used(reset_token)
 
+        st.query_params.clear()
+        
         st.success(
-            "Wachtwoord succesvol gewijzigd.")
+            "✅ Wachtwoord succesvol gewijzigd. "
+                  "Ga naar de loginpagina om in te loggen.")
         
         
         
-        time.sleep(2)
-        
-        st.switch_page("pages/login.py")
+        st.rerun()
             
         
         
