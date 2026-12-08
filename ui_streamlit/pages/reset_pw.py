@@ -2,6 +2,7 @@ import streamlit as st
 from security.password_hash import hash_password
 from db_management.account_db import AccountDB
 from datetime import datetime   
+import time
 
 # Initialize the database connection for account management
 db = AccountDB()
@@ -86,7 +87,11 @@ try:
         st.success(
             "Wachtwoord succesvol gewijzigd.")
         
-        st.info("Je kunt nu inloggen met je nieuwe wachtwoord.")
+        
+        
+        time.sleep(2)
+        
+        st.switch_page("pages/login.py")
             
         
         
