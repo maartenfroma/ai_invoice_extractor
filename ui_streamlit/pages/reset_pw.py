@@ -91,12 +91,14 @@ try:
 
       
         
-        st.success(
-            "✅ Wachtwoord succesvol gewijzigd. "
-                  "Ga naar de loginpagina om in te loggen.")
-        
+      
+        st.info(
+            "Gebruik het menu links om naar Login te gaan."
+        )
+
+
         st.stop()
-        
+                        
             
         
         
