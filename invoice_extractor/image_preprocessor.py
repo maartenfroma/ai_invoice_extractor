@@ -20,20 +20,15 @@ class ImagePreprocessor:
             # RGB -> Grayscale
             gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
 
-            # Increase contrast
-            gray = cv2.equalizeHist(gray)
+           # RGB -> Grayscale
+            gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
 
-            # Light blur to reduce noise
-            gray = cv2.GaussianBlur(gray, (3, 3), 0)
-
-            # Adaptive threshold for documents
-            binary = cv2.adaptiveThreshold(
+            # Simpele threshold test
+            _, binary = cv2.threshold(
                 gray,
+                180,
                 255,
-                cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-                cv2.THRESH_BINARY,
-                31,
-                10
+                cv2.THRESH_BINARY
             )
 
             # OCR often works better on larger images

@@ -16,7 +16,7 @@ load_dotenv()
 
 class InvoiceParser:
     
-    MODELS_PREFERRED = ["gemini-2.5-flash"]
+    MODELS_PREFERRED = ["models/gemini-2.5-flash"]
                             
                                     
                         
