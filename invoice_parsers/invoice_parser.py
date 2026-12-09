@@ -54,13 +54,103 @@ class InvoiceParser:
         - supplier_chamber_of_commerce
         - category
         
-        IMPORTANT:
-        - Return ONLY JSON
-        - No markdown
-        - No explanation
-        - invoice_date must always be in YYYY-MM-DD format
+        FINANCIAL VALIDATION RULES
+
+        - Never use invoice numbers as monetary amounts.
+        - Never use postal codes as monetary amounts.
+        - Never use account numbers as monetary amounts.
+        - Never use phone numbers as monetary amounts.
+        - Never use tax numbers as monetary amounts.
+
+        - Prefer amounts located near:
+        Subtotal
+        VAT
+        Tax
+        Sales Tax
+        GST
+        HST
+        PST
+        QST
+        Total
+        Grand Total
+        Total Due
+        Amount Due
+        Invoice Total
+
+        - If multiple totals are found:
+        choose the final payable total.
+
+        - If subtotal, tax and shipping are present:
+        total_inc_vat = subtotal + tax + shipping
+
+        - If calculated total differs from extracted total:
+        prefer the amount shown as:
+            Total Due
+            Grand Total
+            Amount Due       
+            
+            
+        CURRENCY RULES
+
+        - Return currency as ISO code only.
+
+        Examples:
+        EUR
+        USD
+        CAD
+        GBP
+        CHF
+        AUD
+        NZD
+        JPY
+
+        - Determine currency from both currency symbol and supplier location.
+
+        Examples:
+        $ + Canada = CAD
+        $ + United States = USD
+        € = EUR
+        £ = GBP
+        CHF = CHF
+
+        - Do not assume every "$" amount is USD.   
         
         
+        TAX RULES
+
+        Tax may appear under names such as:
+
+        - VAT
+        - BTW
+        - Tax
+        - Sales Tax
+        - GST
+        - HST
+        - PST
+        - QST
+        - IVA
+        - TVA
+        - MwSt
+
+        Map all tax-related values to vat_amount.  
+        
+        AMOUNT VALIDATION RULES
+
+        - Never use invoice numbers as amounts.
+        - Never use postal codes as amounts.
+        - Never use phone numbers as amounts.
+        - Never use account numbers as amounts.
+
+        - Use the final payable amount as total_inc_vat.
+
+        - Prefer:
+        Total Due
+        Amount Due
+        Grand Total
+        Invoice Total
+
+        over all other totals.          
+                                
         Invoice JSON example:
 
         {{
