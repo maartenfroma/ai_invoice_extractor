@@ -43,6 +43,9 @@ def register_account(email:str, name:str, password:str, company_name:str="")->Ac
         
         # Probeer het nieuw aangemaakte account op te slaan in de database
         try:
+            
+            print("REGISTER START")
+            print("EMAIL:", email)
             db.save_account(account)    
             
             print(f"Account successfully saved: {account}")
