@@ -144,6 +144,7 @@ class InvoiceParser:
         - Use the final payable amount as total_inc_vat.
 
         - Prefer:
+        
         Total Due
         Amount Due
         Grand Total
@@ -209,7 +210,7 @@ class InvoiceParser:
 
             parsed_data = json.loads(response)
             
-            
+            print("RAW JSON:", parsed_data)
         
         # If JSON parsing fails, an exception will be raised and handled above
         except json.JSONDecodeError as e:
