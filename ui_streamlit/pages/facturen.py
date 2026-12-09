@@ -22,27 +22,46 @@ rows=db.get_invoices_by_account(current_account.id)
 headers = list(rows[0].keys()) if rows else []
 
 if rows:
+
     df = pd.DataFrame(rows, columns=headers)
+
+    select_all = st.checkbox("✅ Selecteer alle facturen")
+
     df.insert(0, "select", False)
-    
-    edited_df=st.data_editor(df,use_container_width=True,hide_index=True)
-    
-    selected_ids = edited_df.loc[edited_df["select"] == True, "id"].to_list()
+
+    if select_all:
+        df["select"] = True
+
+    edited_df = st.data_editor(
+        df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    selected_ids = edited_df.loc[
+        edited_df["select"] == True,
+        "id"
+    ].to_list()
     
     if selected_ids:
-        
-        st.warning(f"Selected invoice IDs: {selected_ids}")
-        
-        if st.button("🗑 Delete selected invoices"):
-            
+
+        st.warning(
+            f"{len(selected_ids)} facturen geselecteerd"
+        )
+
+        if st.button(
+            "🗑 Verwijder geselecteerde facturen",
+            type="primary"
+        ):
+
             db.delete_invoices(selected_ids)
-            
-            st.success("Selected invoices have been deleted.")
-            
+
+            st.success(
+                f"{len(selected_ids)} facturen verwijderd"
+            )
+
             st.rerun()
-    
-else:
-    st.write("No invoices found.") 
+
 
 # Search for invoices based on supplier or invoice number
 search_term = st.selectbox(
