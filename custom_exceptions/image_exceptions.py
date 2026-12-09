@@ -7,3 +7,6 @@ class ImageExtractionError(Exception):
 
 class ImageFileError(Exception):
     pass
+
+class ImagePreprocessingError(Exception):
+    pass
