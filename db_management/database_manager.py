@@ -59,7 +59,7 @@ class DatabaseManager:
                         supplier_vat_number TEXT,
                         supplier_chamber_of_commerce TEXT,
                         
-                        invoice_number TEXT UNIQUE,
+                        invoice_number TEXT,
                         invoice_date DATE,
                         due_date DATE,
                         
