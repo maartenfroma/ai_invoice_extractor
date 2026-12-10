@@ -97,11 +97,13 @@ try:
         )
 
 
-        time.sleep(2)
+       
 
         st.query_params.clear()
+        
+        time.sleep(2)   
 
-        st.switch_page("pages/login.py")    
+        st.rerun()
             
         
         
