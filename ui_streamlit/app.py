@@ -90,7 +90,7 @@ elif logged_in:
 
 # If the user is not logged in, show the authentication pages
 else:
-    page=st.navigation([login_page, register_page, forgot_pw_page, reset_pw_page])
+    page=st.navigation([login_page, register_page, forgot_pw_page])
     
 # Run the selected page
 page.run()
