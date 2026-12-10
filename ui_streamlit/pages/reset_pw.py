@@ -92,13 +92,16 @@ try:
       
         
       
-        st.info(
+        st.success(
             "Use the menu on the left to go to Login."
         )
 
 
-        st.stop()
-                        
+        time.sleep(2)
+
+        st.query_params.clear()
+
+        st.switch_page("pages/login.py")    
             
         
         
