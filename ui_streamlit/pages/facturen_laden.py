@@ -108,6 +108,8 @@ if uploaded_files:
             invoice_parser = InvoiceParser(genai_client)
             parsed_invoice = invoice_parser.parse_invoice(invoice_data)
             
+            st.write(parsed_invoice.to_dict())
+            
             
             
             try:
@@ -118,7 +120,8 @@ if uploaded_files:
                 )
 
                 parsed_invoice.exchange_rate = rate
-
+                
+                
                 # Convert the total including VAT to EUR using the exchange rate
                 parsed_invoice.total_inc_vat_eur = currency_converter.convert(
                     parsed_invoice.total_inc_vat,

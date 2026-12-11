@@ -25,7 +25,7 @@ if rows:
 
     df = pd.DataFrame(rows, columns=headers)
 
-    select_all = st.checkbox("✅ Selecteer alle facturen")
+    select_all = st.checkbox("✅ Select all invoices")
 
     df.insert(0, "select", False)
 
@@ -46,18 +46,18 @@ if rows:
     if selected_ids:
 
         st.warning(
-            f"{len(selected_ids)} facturen geselecteerd"
+            f"{len(selected_ids)} invoices selected"
         )
 
         if st.button(
-            "🗑 Verwijder geselecteerde facturen",
+            "🗑 Delete selected invoices",
             type="primary"
         ):
 
             db.delete_invoices(selected_ids)
 
             st.success(
-                f"{len(selected_ids)} facturen verwijderd"
+                f"{len(selected_ids)} invoices deleted"
             )
 
             st.rerun()

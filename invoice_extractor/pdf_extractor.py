@@ -1,10 +1,14 @@
 import logging
+
+from custom_exceptions.image_exceptions import ImageExtractionError
 logger = logging.getLogger(__name__)
 
 import fitz
+from PIL import Image
 
 from custom_exceptions.pdf_exceptions import (PDFExtractionError, PDFValidationError, PDFReadError, EmptyPDFError)
 
+from invoice_extractor.image_extractor import ImageExtractor
 # PDFExtractor class for extracting text from PDF files and validating invoice data
 # This class provides methods to extract text from PDF files and validate invoice data for required fields and correct totals.
 # Has the following methods:
@@ -51,9 +55,46 @@ class PDFExtractor:
                     # Extract text from the current page and append it to the text variable
                     text += page.get_text()
                     
+                if len(text.strip()) < 200:
                     # Create metadata for the current page and the 
                     # overall PDF document
+                    logger.warning(f"Very little text extracted ({len(text.strip())} chars), attempting OCR fallback")
+                
+                    # Initialize the image extractor for OCR fallback
+                    image_extractor = ImageExtractor()
+
+                    ocr_text = ""
+
+                    try:
+                        for page_num in range(doc.page_count):
+                            
+                            page = doc.load_page(page_num)
+                            pix = page.get_pixmap(
+                                matrix=fitz.Matrix(2, 2)
+                            )
+
+                            img = Image.frombytes(
+                                "RGB",
+                                [pix.width, pix.height],
+                                pix.samples
+                            )
+
+                            logger.info(
+                                f"Rendered page: {pix.width}x{pix.height}"
+                            )
+
+                            ocr_result = image_extractor.extract_text_from_pil_image(img)
+
+                            ocr_text += ocr_result.get("text", "") + "\n"
+
+                        if ocr_text.strip():
+                            logger.info(f"OCR fallback succeeded, replacing text with OCR result {len(ocr_text)}")
+                            text = ocr_text
+
+                    except ImageExtractionError as e:
+                        logger.error(f"OCR extraction failed: {e}")
                     
+                                    
                 metadata={
                     
                     "page_count": doc.page_count,
@@ -64,7 +105,7 @@ class PDFExtractor:
                     
                 logger.info(f"Metadata for current page: {metadata}")   
 
-                logger.info("Text extraction from PDF completed")
+                logger.info(f"Text extraction from PDF completed {text[:100]}...")
                 
                 # Return the extracted text and its metadata 
                 # as a dictionary

@@ -120,4 +120,64 @@ class ImageExtractor:
                 "ocr_confidence": 0
             }
         }
-       
+        
+    def extract_text_from_pil_image(self, image) -> dict:
+
+        try:
+
+            image = image.convert("RGB")
+
+            preprocessor = ImagePreprocessor(image)
+
+            image_original = preprocessor.preprocess_original()
+            image_enhanced = preprocessor.preprocess_enhanced()
+            image_receipt = preprocessor.preprocess_receipt()
+
+            images = {
+                "original": image_original,
+                "enhanced": image_enhanced,
+                "receipt": image_receipt,
+            }
+
+            ocr_result = []
+
+            for profile_name, image_array in images.items():
+
+                result = self.reader.readtext(image_array)
+
+                text = " ".join([item[1] for item in result])
+
+                confidence = (
+                    sum([item[2] for item in result]) / len(result)
+                ) * 100 if result else 0
+
+                ocr_result.append(
+                    OCRResult(
+                        text=text,
+                        confidence=confidence,
+                        profile=profile_name
+                    )
+                )
+
+            best = max(
+                ocr_result,
+                key=lambda x: x.confidence
+            ) if ocr_result else None
+
+            if best:
+
+                return {
+                    "text": best.text,
+                    "metadata": {
+                        "source": "pdf_ocr",
+                        "text_length": len(best.text),
+                        "ocr_profile": best.profile,
+                        "ocr_confidence": round(best.confidence, 2)
+                    }
+                }
+
+        except Exception as e:
+            raise ImageExtractionError(
+                f"OCR extraction failed: {e}"
+            )
+        
