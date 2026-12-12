@@ -53,16 +53,15 @@ current_invoice_count = account_db.get_invoice_count_by_account(account.id)
 # Check if the user has reached their tier limit
 if current_invoice_count >= current_tier_limit:
    st.error(
-    f"You have reached your {account.subscription_tier.title()} "
-    f"plan limit ({current_tier_limit} invoices)."
-    )
-
-   st.link_button(
-        "⬆️ Upgrade Plan",
-        "https://invoice.fromadatasolutions.nl/Pricing",
-        use_container_width=True
+                f"You have reached your {account.subscription_tier.title()} "
+                f"plan limit ({current_tier_limit} invoices)."
                 )
 
+   st.link_button(
+                "⬆️ Upgrade Plan",
+                "https://invoice.fromadatasolutions.nl/Pricing",
+                use_container_width=True
+                     )
 
    st.stop()
 

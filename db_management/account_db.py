@@ -163,6 +163,9 @@ class AccountDB:
             
             # Return the fetched account object (or None if not found)
             if account:
+                
+                print(f"Fetched account by email: {account}")
+                
                 return Account(
                                 id=account[0],
                                 email=account[1],
