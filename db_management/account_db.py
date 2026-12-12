@@ -1,4 +1,5 @@
 from datetime import datetime
+from unittest import result
 
 import psycopg
 from config import DB_HOST, DB_NAME, DB_PORT, DB_USER, DB_PASSWORD
@@ -44,7 +45,12 @@ class AccountDB:
                is_active BOOLEAN DEFAULT TRUE,
                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-               credit_balance INTEGER DEFAULT 10
+               credit_balance INTEGER DEFAULT 10,
+               subscription_tier VARCHAR(20) DEFAULT 'free',
+               invoice_limit INTEGER DEFAULT 10,
+               subscription_status VARCHAR(20) DEFAULT 'active',
+               stripe_customer_id VARCHAR(255),
+               stripe_subscription_id VARCHAR(255)
            )
        """)
        
@@ -99,11 +105,12 @@ class AccountDB:
             
             # Implement the logic to save the account to the database
             cursor.execute("""
-                INSERT INTO accounts (email, name, password_hash, company_name, created_at, is_active, updated_at, credit_balance)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO accounts (email, name, password_hash, company_name, created_at, is_active, updated_at, credit_balance, subscription_tier, invoice_limit, subscription_status, stripe_customer_id, stripe_subscription_id)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id
             """, (account.email, account.name, account.password_hash, 
-                  account.company_name, account.created_at, account.is_active, account.updated_at, account.credit_balance))
+                  account.company_name, account.created_at, account.is_active, account.updated_at, account.credit_balance,
+                  account.subscription_tier, account.invoice_limit, account.subscription_status, account.stripe_customer_id, account.stripe_subscription_id))
             
             # Fetch the returned ID and set it to the account object
             account.id = cursor.fetchone()[0]
@@ -165,7 +172,12 @@ class AccountDB:
                                 is_active=account[5],
                                 created_at=account[6],
                                 updated_at=account[7],
-                                credit_balance=account[8]
+                                credit_balance=account[8],
+                                subscription_tier=account[9],
+                                invoice_limit=account[10],
+                                subscription_status=account[11],
+                                stripe_customer_id=account[12],
+                                stripe_subscription_id=account[13]
                             )
             return None
           
@@ -198,7 +210,12 @@ class AccountDB:
                                 is_active=account[5],
                                 created_at=account[6],
                                 updated_at=account[7],
-                                credit_balance=account[8]
+                                credit_balance=account[8],
+                                subscription_tier=account[9],
+                                invoice_limit=account[10],
+                                subscription_status=account[11],
+                                stripe_customer_id=account[12],
+                                stripe_subscription_id=account[13]
                             )
             return None
             
@@ -219,9 +236,14 @@ class AccountDB:
             cursor = self.conn.cursor()
             cursor.execute("""
                 UPDATE accounts
-                SET email = %s, name = %s, password_hash = %s, company_name = %s, created_at = %s, updated_at = %s, is_active = %s, credit_balance = %s
+                SET email = %s, name = %s, password_hash = %s, company_name = %s, created_at = %s, updated_at = %s, is_active = %s, credit_balance = %s,
+                subscription_tier = %s, invoice_limit = %s, subscription_status = %s, stripe_customer_id = %s, stripe_subscription_id = %s
                 WHERE id = %s
-            """, (account.email, account.name, account.password_hash, account.company_name, account.created_at, account.updated_at, account.is_active, account.credit_balance, id))
+            """, (account.email, account.name, account.password_hash, account.company_name, account.created_at, account.updated_at, account.is_active, account.credit_balance,
+                  account.subscription_tier, account.invoice_limit, account.subscription_status, account.stripe_customer_id, account.stripe_subscription_id, id))
+            
+            
+            
             self.conn.commit()
             
         except Exception as e:
@@ -342,6 +364,57 @@ class AccountDB:
 
         finally:
             cursor.close()
+           
+    # Get the number of invoices associated with a specific account
+    def get_invoice_count_by_account(self, account_id: int) -> int:
+
+        cursor = None
+
+        try:
+            cursor = self.conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT COUNT(*)
+                FROM invoices
+                WHERE account_id = %s
+                """,
+                (account_id,)
+            )
+
+            result = cursor.fetchone()
+            # Return the count of invoices for the given account ID 
+            return result[0]
+        
+        except Exception as e:
+            logging.error(f"Error getting invoice count for account {account_id}: {e}")
+            raise
+
+        finally:
+            if cursor:
+                cursor.close()
+                
+                
+    def get_monthly_invoice_count_by_account(self, account_id: int) -> int:
+
+        query = """
+            SELECT COUNT(*)
+            FROM invoices
+            WHERE account_id = %s
+            AND DATE_TRUNC('month', created_at)
+                = DATE_TRUNC('month', CURRENT_DATE)
+        """
+
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute(query, (account_id,))
+            result = cursor.fetchone()
+            cursor.close()
+
+            return result[0] if result else 0
+        except Exception as e:
+            logging.error(f"Error getting monthly invoice count for account {account_id}: {e}")
+            raise
             
     # Close the database connection
     def close(self):

@@ -2,6 +2,7 @@ import streamlit as st
 from custom_exceptions.image_exceptions import ImageExtractionError
 from custom_exceptions.pdf_exceptions import PDFExtractionError
 from db_management.database_manager import DatabaseManager
+from db_management.account_db import AccountDB
 from pathlib import Path
 from invoice_extractor.pdf_extractor import PDFExtractor
 from invoice_extractor.image_extractor import ImageExtractor
@@ -13,6 +14,7 @@ from helper_file.booking_status import get_status_label
 from helper_file.booking_status import(STATUS_NEW, STATUS_VALIDATED, STATUS_REJECTED, STATUS_BOOKED, STATUS_PAID)
 from helper_file.auth_guard import require_login
 from helper_file.currency_converter import CurrencyConverter
+from helper_file.invoice_stripe_helper import TIER_LIMITS
 import time
 from google import genai
 import os
@@ -22,10 +24,15 @@ from dotenv import load_dotenv
 load_dotenv()
 
  # Require user to be logged in and get the account object
-current_account = require_login()
+account = require_login()
+
+TIJDELIJK_AANTAL_INVOICES = 5
 
 # Initialize the database manager 
 db_manager = DatabaseManager()
+
+# Initialize the account database handler
+account_db = AccountDB()
 
 # Initialize the currency converter
 currency_converter=CurrencyConverter()
@@ -33,12 +40,42 @@ currency_converter=CurrencyConverter()
 # Create the invoice table in the database if it doesn't exist yet  
 db_manager.create_invoice_table()
 
+#AANPASSEN: Gebruik tijdelijk aantal invoices in plaats van de echte tier limiet
+
+# Get the current tier limit for the logged-in user's subscription plan
+#current_tier_limit = TIER_LIMITS.get(account.subscription_tier, 25)
+
+current_tier_limit = TIJDELIJK_AANTAL_INVOICES
+
+# Get the current number of invoices for the logged-in user's account   
+current_invoice_count = account_db.get_invoice_count_by_account(account.id)
+
+# Check if the user has reached their tier limit
+if current_invoice_count >= current_tier_limit:
+   st.error(
+    f"You have reached your {account.subscription_tier.title()} "
+    f"plan limit ({current_tier_limit} invoices)."
+    )
+
+   st.link_button(
+        "⬆️ Upgrade Plan",
+        "https://invoice.fromadatasolutions.nl/Pricing",
+        use_container_width=True
+                )
+
+
+   st.stop()
+
+
 # Initialize the GenAI client
 genai_client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
 st.title("Upload invoices")
 
-st.info("Upload your invoices here.")
+st.info(
+    f"Current plan: {account.subscription_tier.title()} | "
+    f"Used: {current_invoice_count}/{current_tier_limit} invoices"
+)
 
 uploaded_files=st.file_uploader("Upload invoices", type=["pdf", "jpg", "png", "jpeg"], accept_multiple_files=True)
 
@@ -46,6 +83,13 @@ uploaded_files=st.file_uploader("Upload invoices", type=["pdf", "jpg", "png", "j
 
 if uploaded_files:
     
+    # Calculate the remaining number of invoices the user can upload based on their tier limit and current usage
+    remaining_files = current_tier_limit - current_invoice_count
+    
+    if len(uploaded_files) > remaining_files:
+        st.error(f"You can only upload {remaining_files} more invoices.")
+        st.stop()
+        
     total_files = len(uploaded_files)
     progress_bar = st.progress(0)
     status_text = st.empty()
@@ -82,8 +126,6 @@ if uploaded_files:
                     continue
                 
                 
-                st.text(invoice_data)
-                
                
             
             except ImageExtractionError as e:
@@ -107,11 +149,9 @@ if uploaded_files:
             # Parse the extracted invoice data into a structured format
             invoice_parser = InvoiceParser(genai_client)
             parsed_invoice = invoice_parser.parse_invoice(invoice_data)
+        
             
-            st.write(parsed_invoice.to_dict())
-            
-            
-            
+
             try:
                 
                 rate = currency_converter.get_rate(
@@ -159,7 +199,7 @@ if uploaded_files:
         
             
             # Assign the current logged-in account's ID to the parsed invoice object
-            parsed_invoice.account_id = current_account.id
+            parsed_invoice.account_id = account.id
             
             # Validate the parsed invoice data
             validator=InvoiceValidator(parsed_invoice, db_manager)

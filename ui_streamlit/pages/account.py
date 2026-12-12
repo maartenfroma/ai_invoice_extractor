@@ -31,7 +31,10 @@ with col2:
     st.metric("Company", account.company_name)
     
 with col3:
-    st.metric("Available credits", account.credit_balance)   
+    st.metric(
+        "Current Plan",
+        account.subscription_tier.title()
+    )
     
 st.divider()
 
@@ -42,6 +45,8 @@ with st.container(border=True):
     st.subheader("Account Information")
     
     st.write(f"**Email:** {account.email}")
+    
+    st.write(f"**Subscription Status:** {account.subscription_status.title()}")
    
     if hasattr(account, "created_at") and account.created_at:
         
@@ -98,26 +103,33 @@ st.divider()
 #========================Billing========================    
 
 with st.container(border=True):
-    st.subheader("💳 Billing")
+
+    st.subheader("💳 Subscription")
 
     col1, col2 = st.columns(2)
 
     with col1:
-        if st.button(
-            "Buy Credits",
-            use_container_width=True
-        ):
-            st.info("Payment page coming soon.")
+        st.metric(
+            "Current Plan",
+            account.subscription_tier.title()
+        )
 
     with col2:
-        if st.button(
-            "Purchase History",
-            use_container_width=True
-        ):
-            st.info("Overview coming soon.")
+        st.metric(
+            "Status",
+            account.subscription_status.title()
+        )
 
-st.divider()
+    st.caption(
+        "Upgrade, downgrade or compare plans from the Pricing page."
+    )
 
+    st.page_link(
+        "Upgrade Plan",
+        "https://invoice.fromadatasolutions.nl/Pricing"
+    )
+    
+    st.divider()
 #========================Logout========================
 
 if st.button(

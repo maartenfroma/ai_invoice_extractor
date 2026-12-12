@@ -20,20 +20,21 @@ if supplier_rows:
     
     # Create a DataFrame from the supplier rows for display and selection   
     supplier_df = pd.DataFrame(supplier_rows)
-    
-    supplier_df.rename(
+
+    supplier_df = supplier_df.rename(
         columns={
             "supplier": "Supplier",
             "total_inc_vat": "Total Amount"
         }
     )
+    
     st.dataframe(supplier_df, use_container_width=True, hide_index=True)
     
     # Display the supplier details section
     st.subheader("Supplier Details")
     
     # Allow the user to select a supplier to view details for
-    supplier = st.selectbox("Select a supplier", supplier_df["supplier"])
+    supplier = st.selectbox("Select a supplier", supplier_df["Supplier"])
     
     st.subheader(f"Invoices for {supplier}")
     
