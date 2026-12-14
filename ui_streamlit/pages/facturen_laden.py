@@ -26,7 +26,7 @@ load_dotenv()
  # Require user to be logged in and get the account object
 account = require_login()
 
-TIJDELIJK_AANTAL_INVOICES = 5
+#TIJDELIJK_AANTAL_INVOICES = 5
 
 # Initialize the database manager 
 db_manager = DatabaseManager()
@@ -45,7 +45,7 @@ db_manager.create_invoice_table()
 # Get the current tier limit for the logged-in user's subscription plan
 #current_tier_limit = TIER_LIMITS.get(account.subscription_tier, 25)
 
-current_tier_limit = TIJDELIJK_AANTAL_INVOICES
+current_tier_limit = TIER_LIMITS.get(account.subscription_tier, 25)
 
 # Get the current number of invoices for the logged-in user's account   
 current_invoice_count = account_db.get_invoice_count_by_account(account.id)
