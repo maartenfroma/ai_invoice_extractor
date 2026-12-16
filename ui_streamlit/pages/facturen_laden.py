@@ -1,3 +1,4 @@
+from psycopg import logger
 import streamlit as st
 from custom_exceptions.image_exceptions import ImageExtractionError
 from custom_exceptions.pdf_exceptions import PDFExtractionError
@@ -42,10 +43,17 @@ db_manager.create_invoice_table()
 
 # Get the current tier limit for the logged-in user's subscription plan
 
-current_tier_limit = TIER_LIMITS.get(account.subscription_tier, 25)
+current_tier_limit = TIER_LIMITS.get(account.subscription_tier, 5)
 
-# Get the current number of invoices for the logged-in user's account   
-current_invoice_count = account_db.get_invoice_count_by_account(account.id)
+if account.subscription_tier.lower() == "free":
+    current_invoice_count = account_db.get_invoice_count_by_account(account.id)
+    logger.info(f"Current invoice count for free tier: {current_invoice_count}")
+else:  
+    
+    # Get the current number of invoices for the logged-in user's account   
+    current_invoice_count = account_db.get_monthly_invoice_count_by_account(account.id)
+    logger.info(f"Current invoice count for {account.subscription_tier} tier: {current_invoice_count}") 
+    
 
 # Check if the user has reached their tier limit
 if current_invoice_count >= current_tier_limit:

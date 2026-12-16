@@ -1,13 +1,10 @@
 
-
-
-
 TIER_LIMITS = {
     
-    "free": 25,
+    "free": 5,
     "starter":100,
-    "pro": 500,
-    "business": 2000
+    "pro": 300,
+    "business": 1000
 }
 
 

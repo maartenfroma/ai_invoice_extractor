@@ -47,7 +47,7 @@ class AccountDB:
                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                credit_balance INTEGER DEFAULT 10,
                subscription_tier VARCHAR(20) DEFAULT 'free',
-               invoice_limit INTEGER DEFAULT 10,
+               invoice_limit INTEGER DEFAULT 5,
                subscription_status VARCHAR(20) DEFAULT 'active',
                stripe_customer_id VARCHAR(255),
                stripe_subscription_id VARCHAR(255)
@@ -418,7 +418,109 @@ class AccountDB:
         except Exception as e:
             logging.error(f"Error getting monthly invoice count for account {account_id}: {e}")
             raise
-            
+      
+    # Update the subscription details for an account identified by email
+    def update_subscription_by_email(
+        self,
+        email: str,
+        subscription_tier: str,
+        invoice_limit: int,
+        subscription_status: str,
+        stripe_customer_id: str | None = None,
+        stripe_subscription_id: str | None = None,
+    ) -> bool:
+        
+        logging.info(f"Updating subscription for account with email: {email}")
+        cursor = None
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute(
+                """
+                UPDATE accounts
+                SET subscription_tier = %s,
+                    invoice_limit = %s,
+                    subscription_status = %s,
+                    stripe_customer_id = COALESCE(%s, stripe_customer_id),
+                    stripe_subscription_id = COALESCE(%s, stripe_subscription_id),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE LOWER(email) = LOWER(%s)
+                """,
+                (
+                    subscription_tier,
+                    invoice_limit,
+                    subscription_status,
+                    stripe_customer_id,
+                    stripe_subscription_id,
+                    email.strip(),
+                ),
+            )
+            updated = cursor.rowcount > 0
+            self.conn.commit()
+            if not updated:
+                logging.warning(f"No account found for Stripe email: {email}")
+                
+            return updated
+        
+        except Exception as e:
+            self.conn.rollback()
+            logging.error(f"Error updating subscription for {email}: {e}")
+            raise
+        
+        finally:
+            if cursor:
+                cursor.close()
+                
+    # Update the subscription details for an account identified by Stripe subscription ID
+    def update_subscription_by_stripe_id(
+        self,
+        stripe_subscription_id: str,
+        subscription_tier: str,
+        invoice_limit: int,
+        subscription_status: str,
+        stripe_customer_id: str | None = None,
+    ) -> bool:
+        logging.info(f"Updating subscription for account with Stripe subscription ID: {stripe_subscription_id}")
+        cursor = None
+        try:
+            cursor = self.conn.cursor()
+            cursor.execute(
+                """
+                UPDATE accounts
+                SET subscription_tier = %s,
+                    invoice_limit = %s,
+                    subscription_status = %s,
+                    stripe_customer_id = COALESCE(%s, stripe_customer_id),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE stripe_subscription_id = %s
+                   OR (%s IS NOT NULL AND stripe_customer_id = %s)
+                """,
+                (
+                    subscription_tier,
+                    invoice_limit,
+                    subscription_status,
+                    stripe_customer_id,
+                    stripe_subscription_id,
+                    stripe_customer_id,
+                    stripe_customer_id,
+                ),
+            )
+            updated = cursor.rowcount > 0
+            self.conn.commit()
+            if not updated:
+                logging.warning(
+                    f"No account found for Stripe subscription: {stripe_subscription_id}"
+                )
+            return updated
+        except Exception as e:
+            self.conn.rollback()
+            logging.error(
+                f"Error updating subscription for Stripe ID {stripe_subscription_id}: {e}"
+            )
+            raise
+        finally:
+            if cursor:
+                cursor.close()
+                
     # Close the database connection
     def close(self):
         

@@ -2,15 +2,12 @@ services:
 
   postgres:
     image: postgres:17
-
     environment:
       POSTGRES_DB: invoices
       POSTGRES_USER: maart
       POSTGRES_PASSWORD: maart123
-
     ports:
       - "5433:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -24,6 +21,19 @@ services:
     container_name: factuuur_ai_piloot
     ports:
       - "8503:8501"
+    restart: always
+
+  webhook:
+    image: factuuur_ai_piloot
+    container_name: factuuur_ai_piloot_webhook
+    depends_on:
+      - postgres
+      - web
+    env_file:
+      - .env
+    command: ["python", "-m", "uvicorn", "helper_file.webhook:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
     restart: always
 
 volumes:
